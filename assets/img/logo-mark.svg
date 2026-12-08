@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Afro Continental">
+  <defs>
+    <clipPath id="c"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="120" height="120" fill="#1B0F0A"/>
+    <!-- kente weave -->
+    <g opacity=".95">
+      <rect x="0" y="0" width="120" height="14" fill="#F2A900"/>
+      <rect x="0" y="14" width="120" height="6" fill="#C8102E"/>
+      <rect x="0" y="20" width="120" height="6" fill="#006B3F"/>
+      <g fill="#1B0F0A">
+        <rect x="10" y="0" width="6" height="26"/><rect x="34" y="0" width="6" height="26"/>
+        <rect x="58" y="0" width="6" height="26"/><rect x="82" y="0" width="6" height="26"/><rect x="106" y="0" width="6" height="26"/>
+      </g>
+    </g>
+    <!-- steam -->
+    <g fill="none" stroke="#F2A900" stroke-width="3.2" stroke-linecap="round">
+      <path d="M46 52c-5-6 5-9 0-16"/><path d="M60 50c-5-6 5-9 0-16"/><path d="M74 52c-5-6 5-9 0-16"/>
+    </g>
+    <!-- pot / bowl -->
+    <path d="M24 62h72c0 20-16 34-36 34S24 82 24 62z" fill="#F2A900"/>
+    <path d="M24 62h72" stroke="#FFF4DC" stroke-width="3"/>
+    <g fill="#1B0F0A">
+      <path d="M38 72l6 6-6 6-6-6z"/><path d="M60 72l6 6-6 6-6-6z"/><path d="M82 72l6 6-6 6-6-6z"/>
+    </g>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#F2A900" stroke-width="4"/>
+</svg>

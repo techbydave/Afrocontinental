@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Afro Continental — Staff Dashboard</title>
+  <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="auth" id="authView" hidden>
+  <div class="auth-card">
+    <div class="kente"></div>
+    <img src="../assets/img/logo-mark.svg" alt="" class="auth-logo">
+    <h1>Staff dashboard</h1>
+    <p class="muted">Afro Continental · team sign in</p>
+    <div class="seg" role="tablist">
+      <button class="active" data-mode="signin">Sign in</button>
+      <button data-mode="signup">Create account</button>
+    </div>
+    <form id="authForm">
+      <label>Email<input type="email" name="email" required autocomplete="username"></label>
+      <label>Password<input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+      <button class="btn primary" type="submit" id="authBtn">Sign in</button>
+      <button class="link" type="button" id="forgotBtn">Forgot password?</button>
+      <p class="note" id="authNote" role="status"></p>
+    </form>
+    <p class="muted small">New team member? The owner adds your email in <b>Team</b> first, then you create your account here with that same email.</p>
+    <a class="back" href="../">← Back to website</a>
+  </div>
+</section>
+
+<!-- NO ACCESS -->
+<section class="auth" id="noAccessView" hidden>
+  <div class="auth-card">
+    <div class="kente"></div>
+    <h1>Almost there</h1>
+    <p>You're signed in as <b id="noAccessEmail"></b>, but this email isn't on the Afro Continental team yet.</p>
+    <p class="muted">Ask the owner to add it under <b>Team</b> in this dashboard, then refresh this page.</p>
+    <button class="btn" id="noAccessOut">Sign out</button>
+  </div>
+</section>
+
+<!-- APP -->
+<div class="app" id="appView" hidden>
+  <aside class="side" id="side">
+    <a class="brand" href="../" target="_blank" rel="noopener"><img src="../assets/img/logo-mark.svg" alt="" width="38" height="38"><span>Afro<br>Continental</span></a>
+    <nav>
+      <button data-view="overview" class="active"><i>◎</i>Overview</button>
+      <button data-view="menu"><i>☰</i>Menu &amp; prices</button>
+      <button data-view="messages"><i>✉</i>Messages <b class="pill" id="unreadPill" hidden></b></button>
+      <button data-view="downloads"><i>↓</i>Flyers &amp; cards</button>
+      <button data-view="email" data-min="manager"><i>@</i>Business email</button>
+      <button data-view="settings" data-min="manager"><i>⚙</i>Hours &amp; info</button>
+      <button data-view="team" data-min="owner"><i>☺</i>Team logins</button>
+    </nav>
+    <div class="me">
+      <div><b id="meName"></b><span id="meRole" class="role"></span></div>
+      <button class="link" id="signOut">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+      <h2 id="viewTitle">Overview</h2>
+      <a class="btn ghost" href="../" target="_blank" rel="noopener">View website ↗</a>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section class="view" id="v-overview">
+      <div class="row-between">
+        <p class="muted">Website traffic and today's kitchen at a glance.</p>
+        <div class="seg small" id="rangeSeg"><button data-d="7">7 days</button><button data-d="30" class="active">30 days</button><button data-d="90">90 days</button></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card span2"><h3>Website visits</h3><div class="chart-box"><canvas id="visitsChart"></canvas></div></div>
+        <div class="card"><h3>Devices</h3><div class="chart-box small"><canvas id="deviceChart"></canvas></div></div>
+        <div class="card"><h3>Where visitors came from</h3><ol class="bars" id="refList"></ol></div>
+      </div>
+      <div class="card" id="soldOutCard"><h3>Sold out right now</h3><div id="soldOutList" class="chips"></div></div>
+      <p class="muted small" id="visitsNote"></p>
+    </section>
+
+    <!-- MENU -->
+    <section class="view" id="v-menu" hidden>
+      <div class="toolbar">
+        <input type="search" id="mSearch" placeholder="Search dishes…">
+        <select id="mCat"></select>
+        <button class="btn" id="allInStock">Mark everything in stock</button>
+        <button class="btn primary" id="addItemBtn" data-min="manager">+ Add dish</button>
+      </div>
+      <p class="muted small" id="menuHint"></p>
+      <div class="menu-list" id="menuList"></div>
+      <div class="card subtle" data-min="manager">
+        <h3>Photo storage</h3>
+        <p class="muted">Some starter photos still load from Uber Eats. Copy them into your own storage so they never disappear.</p>
+        <button class="btn" id="migratePhotos">Copy Uber Eats photos to our storage</button>
+        <p class="note" id="migrateNote"></p>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section class="view" id="v-messages" hidden>
+      <div class="toolbar">
+        <div class="seg small" id="msgSeg"><button data-k="all" class="active">All</button><button data-k="catering">Party trays</button><button data-k="contact">Messages</button><button data-k="unread">Unread</button></div>
+      </div>
+      <div id="msgList" class="msg-list"></div>
+      <p class="muted small" id="msgStaffNote" hidden>Messages are visible to managers and the owner.</p>
+    </section>
+
+    <!-- DOWNLOADS -->
+    <section class="view" id="v-downloads" hidden>
+      <div class="dl-grid">
+        <a class="dl" href="../downloads/afro-continental-menu.pdf" download><b>Full menu</b><span>PDF, 2 pages</span></a>
+        <a class="dl" href="../downloads/afro-continental-flyer.pdf" download><b>Promo flyer</b><span>PDF, letter</span></a>
+        <a class="dl" href="../downloads/afro-continental-business-cards.pdf" download><b>Business cards</b><span>PDF, 10 per sheet</span></a>
+        <a class="dl" href="../menu/print.html" target="_blank" rel="noopener"><b>Live menu</b><span>Always today's prices</span></a>
+      </div>
+
+      <div class="grid2 mt">
+        <div class="card">
+          <h3>Make your own business card</h3>
+          <p class="muted">Every team member can print cards with their own name and number.</p>
+          <form id="bcForm" class="form">
+            <label>Name<input name="name" placeholder="Your name"></label>
+            <label>Title<input name="title" placeholder="Owner, Manager, Chef…"></label>
+            <label>Phone<input name="phone"></label>
+            <label>Email<input name="email"></label>
+            <label>Website<input name="web" placeholder="afrocontinental.ca"></label>
+          </form>
+          <button class="btn primary" id="bcPrint">Download 10-card sheet (PDF)</button>
+        </div>
+        <div class="card bc-preview-wrap">
+          <h3>Preview</h3>
+          <div class="bc front" id="bcFront"></div>
+          <div class="bc back" id="bcBack"></div>
+        </div>
+      </div>
+
+      <div class="grid2 mt">
+        <div class="card">
+          <h3>Quick flyer maker</h3>
+          <p class="muted">Pulls live prices from the menu. Great for specials and events.</p>
+          <form id="flForm" class="form">
+            <label>Headline<input name="h" value="Taste of Home"></label>
+            <label>Sub-headline<input name="s" value="Authentic Ghanaian &amp; West African food on Albion Rd"></label>
+            <label>Offer / badge<input name="o" value="Party trays available — order 48 hrs ahead"></label>
+          </form>
+          <button class="btn primary" id="flPrint">Download flyer (PDF)</button>
+        </div>
+        <div class="card"><h3>How to save as PDF</h3><p class="muted">The button opens a print window. Choose <b>Save as PDF</b> as the printer (or pick your real printer). Use <b>Letter</b> paper, margins <b>None</b>, and turn on <b>Background graphics</b>.</p></div>
+      </div>
+    </section>
+
+    <!-- EMAIL -->
+    <section class="view" id="v-email" hidden>
+      <div class="grid2">
+        <div class="card">
+          <h3>Your business email</h3>
+          <form id="emailForm" class="form">
+            <label>Business email address<input name="email" type="email" placeholder="info@afrocontinental.ca"></label>
+            <label>Webmail link<input name="webmail" placeholder="https://mail.zoho.com"></label>
+            <button class="btn primary" type="submit">Save</button>
+            <p class="note" id="emailNote"></p>
+          </form>
+          <div class="mail-actions" id="mailActions"></div>
+        </div>
+        <div class="card">
+          <h3>Set up a professional email (about 20 minutes)</h3>
+          <ol class="steps">
+            <li><b>Get a domain</b> like <code>afrocontinental.ca</code> (about $15–20/yr at Namecheap, GoDaddy or Cloudflare).</li>
+            <li><b>Create a Zoho Mail “Forever Free” account</b> at zoho.com/mail. It hosts email for one domain, up to 5 users, 5 GB each, with web and mobile apps.</li>
+            <li><b>Verify the domain</b>: Zoho gives you a TXT record. Paste it in your domain's DNS settings.</li>
+            <li><b>Add the MX records</b> Zoho shows (mx.zoho.com, mx2, mx3), plus the SPF and DKIM records so your mail doesn't land in spam.</li>
+            <li><b>Create mailboxes</b>: info@, orders@, and one per manager.</li>
+            <li><b>Save it here</b> so the website, flyers and cards use the new address.</li>
+          </ol>
+          <p class="muted small">Same domain can then point at this website (GitHub Pages custom domain) so customers see afrocontinental.ca.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-settings" hidden>
+      <div class="grid2">
+        <div class="card">
+          <h3>Restaurant info</h3>
+          <form id="infoForm" class="form">
+            <label>Phone<input name="phone"></label>
+            <label>Address<input name="address"></label>
+            <label>Uber Eats link<input name="uber"></label>
+            <label>Instagram link<input name="instagram" placeholder="https://instagram.com/…"></label>
+            <label>Facebook link<input name="facebook"></label>
+            <label>TikTok link<input name="tiktok"></label>
+            <button class="btn primary" type="submit">Save info</button>
+            <p class="note" id="infoNote"></p>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Opening hours</h3>
+          <form id="hoursForm" class="form"></form>
+          <p class="muted small">Type “Closed” for days off. Format: 11:00 AM – 8:30 PM</p>
+          <h3 class="mt">Banner on the website</h3>
+          <form id="annForm" class="form">
+            <label class="switch-row"><input type="checkbox" name="on"> Show banner at the top of the website</label>
+            <label>Banner text<input name="text" maxlength="140"></label>
+            <button class="btn primary" type="submit">Save banner</button>
+            <p class="note" id="annNote"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="view" id="v-team" hidden>
+      <div class="grid2">
+        <div class="card span2">
+          <h3>Who can log in</h3>
+          <table class="table" id="teamTable"></table>
+        </div>
+        <div class="card">
+          <h3>Add a team member</h3>
+          <form id="teamForm" class="form">
+            <label>Email<input name="email" type="email" required></label>
+            <label>Name<input name="name"></label>
+            <label>Role
+              <select name="role"><option value="staff">Staff: mark dishes sold out</option><option value="manager">Manager: prices, photos, messages, stats</option><option value="owner">Owner: everything + team</option></select>
+            </label>
+            <button class="btn primary" type="submit">Add to team</button>
+            <p class="note" id="teamNote"></p>
+          </form>
+        </div>
+        <div class="card"><h3>How logins work</h3>
+          <ol class="steps">
+            <li>Add their email here and pick a role.</li>
+            <li>Send them the dashboard link: <code id="dashLink"></code></li>
+            <li>They click <b>Create account</b> with that email and choose a password.</li>
+            <li>Remove or switch off someone any time and they lose access instantly.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Add/edit dish dialog -->
+<dialog id="itemDlg" class="dlg">
+  <form method="dialog" id="itemForm" class="form">
+    <h3>Add a dish</h3>
+    <label>Name<input name="name" required maxlength="120"></label>
+    <label>Category<select name="category_id" id="itemCat"></select></label>
+    <label>Description<textarea name="description" rows="3" maxlength="400"></textarea></label>
+    <label>Price (CAD)<input name="price" type="number" step="0.01" min="0" required></label>
+    <div class="dlg-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Add dish</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="photoInput" accept="image/*" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+</body>
+</html>
