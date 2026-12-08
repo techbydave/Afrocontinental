@@ -32,7 +32,7 @@ New team member flow: owner adds their email → they open `/dashboard/` → **C
 
 ## Backend
 
-Supabase project `techbydave-dashboard` (tables prefixed `afro_`):
+Supabase project `afro-continental` (org **webcreator**, ref `nculuqltlpnxfmxhmixn`), tables prefixed `afro_`:
 `afro_menu_items`, `afro_categories`, `afro_settings`, `afro_visits`, `afro_messages`, `afro_staff`, storage bucket `afro-photos`.
 Row Level Security: the public can read the menu/settings and send messages/visits; only team members can change anything, and only managers/owners can read messages and stats.
 
@@ -41,4 +41,4 @@ Row Level Security: the public can read the menu/settings and send messages/visi
 1. Repo **Settings → Pages → Source: Deploy from a branch → `main` / root**.
 2. Site: `https://techbydave.github.io/Afrocontinental/` · Dashboard: `…/Afrocontinental/dashboard/`
 3. Optional custom domain: add it under Pages, then point the domain's DNS at GitHub Pages.
-4. In Supabase → Authentication → URL Configuration, add the dashboard URL to **Redirect URLs** so confirmation and password-reset emails land on the dashboard.
+4. Supabase → Authentication → URL Configuration: Site URL is set to the dashboard. If you add a custom domain, update it there too.

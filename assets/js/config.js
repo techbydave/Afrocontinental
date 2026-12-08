@@ -1,8 +1,8 @@
 // Afro Continental — shared config
 // The publishable key is safe to ship in the browser: every table is protected by Row Level Security.
 window.AFRO = {
-  SUPABASE_URL: "https://cumnaymqcdhfsnklcsbx.supabase.co",
-  SUPABASE_KEY: "sb_publishable_KR7LMUIFjnGMiFCwHgnpZQ_-KQVYif0",
+  SUPABASE_URL: "https://nculuqltlpnxfmxhmixn.supabase.co",
+  SUPABASE_KEY: "sb_publishable_4PrP__0jr0weqH_6EW1yXw_Oh19gsEA",
   BUCKET: "afro-photos",
   UBER_EATS: "https://www.ubereats.com/ca/store/afro-continental/-QyY5BuRQkOe843sZWTXIA",
   // Fallback info if the database can't be reached
