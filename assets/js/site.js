@@ -70,7 +70,7 @@
     if (ap === "PM" && h < 12) h += 12; if (ap === "AM" && h === 12) h = 0; return h * 60 + mi;
   }
   function renderHours() {
-    const hours = state.hours || Object.fromEntries(DAYS.map(d => [d, "11:00 AM – 8:30 PM"]));
+    const hours = state.hours || { Monday: "Closed", Tuesday: "11:00 AM – 9:00 PM", Wednesday: "11:00 AM – 9:00 PM", Thursday: "11:00 AM – 9:00 PM", Friday: "12:00 PM – 9:00 PM", Saturday: "11:00 AM – 9:00 PM", Sunday: "12:00 PM – 8:00 PM" };
     const now = torontoNow();
     const order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     $("#hoursTable").innerHTML = order.map(d => `<tr class="${d === now.day ? "today" : ""}"><td>${d}</td><td>${esc(hours[d] || "Closed")}</td></tr>`).join("");

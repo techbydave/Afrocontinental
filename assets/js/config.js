@@ -8,7 +8,7 @@ window.AFRO = {
   // Fallback info if the database can't be reached
   FALLBACK: {
     name: "Afro Continental",
-    address: "849 Albion Rd, Etobicoke, ON M9V 1A3",
+    address: "849 Albion Rd, Etobicoke, ON M9V 1H2",
     phone: "416-519-6740"
   }
 };
