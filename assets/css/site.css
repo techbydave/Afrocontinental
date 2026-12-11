@@ -288,3 +288,5 @@ body.has-announce .nav{top:38px} body.has-announce .nav.scrolled{top:0}
 .m-total b{font-family:var(--serif);font-weight:900;font-size:1.6rem;color:var(--clay)}
 .m-total small{grid-column:1/-1;color:#8a7461;font-size:.8rem}
 .modal-body .m-foot .btn{width:100%}
+
+.dl-grid.solo{grid-template-columns:1fr;max-width:620px}
