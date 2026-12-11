@@ -76,7 +76,7 @@
   }
 
   /* ---------- Navigation ---------- */
-  const TITLES = { overview: "Overview", menu: "Menu & prices", messages: "Messages", downloads: "Flyers & business cards", email: "Business email", settings: "Hours & info", team: "Team logins" };
+  const TITLES = { overview: "Overview", menu: "Menu & prices", messages: "Messages", downloads: "Flyers & business cards", settings: "Hours & info", team: "Team logins" };
   function go(v) {
     $$(".view").forEach(s => (s.hidden = s.id !== "v-" + v));
     $$(".side nav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
@@ -290,8 +290,6 @@
     $("#hoursForm").innerHTML = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(d => `<label class="hours-row"><span>${d}</span><input name="${d}" value="${esc(hrs[d] || "")}"></label>`).join("") + `<button class="btn primary" type="submit">Save hours</button><p class="note" id="hoursNote"></p>`;
     const ann = S.settings.announcement || {};
     $("#annForm [name=on]").checked = !!ann.on; $("#annForm [name=text]").value = ann.text || "";
-    $("#emailForm [name=email]").value = info.email || ""; $("#emailForm [name=webmail]").value = info.webmail || "";
-    renderMailActions();
     const bc = $("#bcForm");
     bc.name.value = S.me?.name || ""; bc.title.value = S.role === "owner" ? "Owner" : S.role === "manager" ? "Manager" : "";
     bc.phone.value = info.phone || ""; bc.email.value = info.email || ""; bc.web.value = /github\.io$/.test(location.hostname) ? "afrocontinental.online" : (location.hostname || "afrocontinental.online");
@@ -304,15 +302,6 @@
   $("#infoForm").addEventListener("submit", e => { e.preventDefault(); const v = { ...(S.settings.info || {}), ...Object.fromEntries(new FormData(e.target)) }; saveSetting("info", v, $("#infoNote")); });
   $("#hoursForm").addEventListener("submit", e => { e.preventDefault(); saveSetting("hours", Object.fromEntries(new FormData(e.target)), $("#hoursNote")); });
   $("#annForm").addEventListener("submit", e => { e.preventDefault(); const f = new FormData(e.target); saveSetting("announcement", { on: f.get("on") === "on", text: f.get("text") }, $("#annNote")); });
-  $("#emailForm").addEventListener("submit", async e => {
-    e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
-    if (await saveSetting("info", { ...(S.settings.info || {}), email: f.email, webmail: f.webmail }, $("#emailNote"))) renderMailActions();
-  });
-  function renderMailActions() {
-    const i = S.settings.info || {};
-    $("#mailActions").innerHTML = (i.webmail ? `<a class="btn primary" href="${esc(i.webmail)}" target="_blank" rel="noopener">Open inbox ↗</a>` : "") +
-      (i.email ? `<a class="btn" href="mailto:${esc(i.email)}">Test: send to ${esc(i.email)}</a>` : `<p class="muted small">No business email saved yet. Follow the steps to create one.</p>`);
-  }
 
   /* ---------- Team ---------- */
   async function loadTeam() {

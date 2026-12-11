@@ -7,7 +7,7 @@
   <title>Afro Continental — Staff Dashboard</title>
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/dashboard.css?v=20261211d">
+  <link rel="stylesheet" href="../assets/css/dashboard.css?v=20261211e">
 </head>
 <body>
 
@@ -50,7 +50,6 @@
       <button data-view="menu"><i>☰</i>Menu &amp; prices</button>
       <button data-view="messages"><i>✉</i>Messages <b class="pill" id="unreadPill" hidden></b></button>
       <button data-view="downloads"><i>↓</i>Flyers &amp; cards</button>
-      <button data-view="email" data-min="manager"><i>@</i>Business email</button>
       <button data-view="settings" data-min="manager"><i>⚙</i>Hours &amp; info</button>
       <button data-view="team" data-min="owner"><i>☺</i>Team logins</button>
     </nav>
@@ -148,34 +147,6 @@
       </div>
     </section>
 
-    <!-- EMAIL -->
-    <section class="view" id="v-email" hidden>
-      <div class="grid2">
-        <div class="card">
-          <h3>Your business email</h3>
-          <form id="emailForm" class="form">
-            <label>Business email address<input name="email" type="email" placeholder="info@afrocontinental.ca"></label>
-            <label>Webmail link<input name="webmail" placeholder="https://mail.zoho.com"></label>
-            <button class="btn primary" type="submit">Save</button>
-            <p class="note" id="emailNote"></p>
-          </form>
-          <div class="mail-actions" id="mailActions"></div>
-        </div>
-        <div class="card">
-          <h3>Set up a professional email (about 20 minutes)</h3>
-          <ol class="steps">
-            <li><b>Get a domain</b> like <code>afrocontinental.ca</code> (about $15–20/yr at Namecheap, GoDaddy or Cloudflare).</li>
-            <li><b>Create a Zoho Mail “Forever Free” account</b> at zoho.com/mail. It hosts email for one domain, up to 5 users, 5 GB each, with web and mobile apps.</li>
-            <li><b>Verify the domain</b>: Zoho gives you a TXT record. Paste it in your domain's DNS settings.</li>
-            <li><b>Add the MX records</b> Zoho shows (mx.zoho.com, mx2, mx3), plus the SPF and DKIM records so your mail doesn't land in spam.</li>
-            <li><b>Create mailboxes</b>: info@, orders@, and one per manager.</li>
-            <li><b>Save it here</b> so the website, flyers and cards use the new address.</li>
-          </ol>
-          <p class="muted small">Same domain can then point at this website (GitHub Pages custom domain) so customers see afrocontinental.ca.</p>
-        </div>
-      </div>
-    </section>
-
     <!-- SETTINGS -->
     <section class="view" id="v-settings" hidden>
       <div class="grid2">
@@ -183,6 +154,7 @@
           <h3>Restaurant info</h3>
           <form id="infoForm" class="form">
             <label>Phone<input name="phone"></label>
+            <label>Email<input name="email" type="email" placeholder="admin@afrocontinental.online"></label>
             <label>Address<input name="address"></label>
             <label>Uber Eats link<input name="uber"></label>
             <label>Instagram link<input name="instagram" placeholder="https://instagram.com/…"></label>
@@ -257,7 +229,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-<script src="../assets/js/config.js?v=20261211d"></script>
-<script src="../assets/js/dashboard.js?v=20261211d"></script>
+<script src="../assets/js/config.js?v=20261211e"></script>
+<script src="../assets/js/dashboard.js?v=20261211e"></script>
 </body>
 </html>
