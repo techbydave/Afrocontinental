@@ -129,8 +129,7 @@ h2::after{{content:"";flex:1;height:2px;background:repeating-linear-gradient(90d
 .s .pr{{font-size:12.5px}}
 .foot{{position:absolute;left:.5in;right:.5in;bottom:.32in;display:flex;justify-content:space-between;font-size:9px;color:#7A6452}}
 /* cover */
-.cover{{background:{KENTE};background-size:66px 100%;color:#FFF8EA;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.55in .5in}}
-.cpanel{{background:#1B0F0A;border-radius:18px;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6in .6in;box-shadow:0 0 0 6px #F2A900}}
+.cover{{background:#1B0F0A;color:#FFF8EA;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.9in .8in}}
 .cover>*{{position:relative}} .cover>.k{{position:absolute;width:100%}}
 .cover img.logo{{width:1.35in;margin-bottom:.25in}}
 .cover .eyb{{letter-spacing:.35em;font-size:12px;font-weight:700;color:#F2A900;margin-bottom:12px}}
@@ -141,7 +140,8 @@ h2::after{{content:"";flex:1;height:2px;background:repeating-linear-gradient(90d
 .orn::before,.orn::after{{content:"";width:1.4in;height:1.5px;background:#F2A900}}
 .orn i{{width:12px;height:12px;border:2px solid #F2A900;transform:rotate(45deg);display:block}}
 .rate{{font-size:14px;opacity:.9}} .rate b{{font-family:F;font-size:26px;color:#F2A900;margin-right:6px}}
-.info{{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:.45in;text-align:left;font-size:12.5px;line-height:1.6;border-top:1px solid rgba(255,248,234,.2);padding-top:.25in;width:100%}}
+.info{{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:.45in;text-align:left;font-size:12.5px;line-height:1.6;padding-top:.32in;width:100%;position:relative}}
+.info::before{{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:{KENTE}}}
 .info b{{color:#F2A900;letter-spacing:.14em;font-size:10px;text-transform:uppercase;display:block;margin-bottom:4px}}
 .info .ph{{font-family:F;font-weight:900;font-size:22px;color:#FFF8EA}}
 /* back */
@@ -163,7 +163,7 @@ h2::after{{content:"";flex:1;height:2px;background:repeating-linear-gradient(90d
 """
 
 HTML = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
-<section class="pg cover"><div class="cpanel">
+<section class="pg cover"><div class="k t"></div>
   <img class="logo" src="logo-mark.svg">
   <div class="eyb">MENU</div>
   <h1>Afro<br>Continental</h1>
@@ -174,7 +174,7 @@ HTML = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style>
     <div><b>Visit</b>849 Albion Rd<br>Etobicoke, ON M9V 1H2<br><span class="ph">416-519-6740</span><br>afrocontinental.online</div>
     <div><b>Hours</b>Tue – Thu · 11 AM – 9 PM<br>Fri · 12 – 9 PM<br>Sat · 11 AM – 9 PM<br>Sun · 12 – 8 PM<br>Mon · Closed</div>
   </div>
-</div></section>
+<div class="k b"></div></section>
 
 <section class="pg p2"><div class="k t"></div>
   <div class="head"><h1>Rice <em>&amp;</em> Traditional</h1><span>Prices in CAD</span></div>
