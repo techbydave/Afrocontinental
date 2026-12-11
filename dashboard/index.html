@@ -7,7 +7,7 @@
   <title>Afro Continental — Staff Dashboard</title>
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/dashboard.css?v=20261211a">
+  <link rel="stylesheet" href="../assets/css/dashboard.css?v=20261211b">
 </head>
 <body>
 
@@ -18,10 +18,6 @@
     <img src="../assets/img/logo-mark.svg" alt="" class="auth-logo">
     <h1>Staff dashboard</h1>
     <p class="muted">Afro Continental · team sign in</p>
-    <div class="seg" role="tablist">
-      <button class="active" data-mode="signin">Sign in</button>
-      <button data-mode="signup">Create account</button>
-    </div>
     <form id="authForm">
       <label>Username or email<input type="text" name="email" required autocomplete="username" autocapitalize="off" spellcheck="false"></label>
       <label>Password<input type="password" name="password" required minlength="6" autocomplete="current-password"></label>
@@ -29,7 +25,7 @@
       <button class="link" type="button" id="forgotBtn">Forgot password?</button>
       <p class="note" id="authNote" role="status"></p>
     </form>
-    <p class="muted small">New team member? The owner adds your username or email in <b>Team logins</b> first, then you tap <b>Create account</b> here with that same username or email.</p>
+    <p class="muted small">No login yet? Ask the owner to create one for you in <b>Team logins</b>.</p>
     <a class="back" href="../">← Back to website</a>
   </div>
 </section>
@@ -229,19 +225,20 @@
           <form id="teamForm" class="form">
             <label>Username or email<input name="email" type="text" required autocapitalize="off" spellcheck="false" placeholder="e.g. kofi or kofi@gmail.com"></label>
             <label>Name<input name="name"></label>
+            <label>Password for them<input name="password" type="text" required minlength="6" autocomplete="off" placeholder="At least 6 characters"></label>
             <label>Role
               <select name="role"><option value="staff">Staff: mark dishes sold out</option><option value="manager">Manager: prices, photos, messages, stats</option><option value="owner">Owner: everything + team</option></select>
             </label>
-            <button class="btn primary" type="submit">Add to team</button>
+            <button class="btn primary" type="submit">Create login</button>
             <p class="note" id="teamNote"></p>
           </form>
         </div>
         <div class="card"><h3>How logins work</h3>
           <ol class="steps">
-            <li>Add a username (like <b>kofi</b>) or their email here, and pick a role.</li>
-            <li>Send them the dashboard link: <code id="dashLink"></code></li>
-            <li>They click <b>Create account</b> with that username or email and choose a password. Usernames can't reset a forgotten password by email, so if one is forgotten, remove and re-add the username.</li>
-            <li>Remove or switch off someone any time and they lose access instantly.</li>
+            <li>Type a username (like <b>kofi</b>) or their email, a password, and pick a role, then tap <b>Create login</b>.</li>
+            <li>Give them the username, password and the dashboard link: <code id="dashLink"></code></li>
+            <li>Forgot a password? Tap <b>New password</b> next to their name.</li>
+            <li>Switch someone off or remove them any time and they lose access instantly.</li>
           </ol>
         </div>
       </div>
@@ -266,7 +263,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-<script src="../assets/js/config.js?v=20261211a"></script>
-<script src="../assets/js/dashboard.js?v=20261211a"></script>
+<script src="../assets/js/config.js?v=20261211b"></script>
+<script src="../assets/js/dashboard.js?v=20261211b"></script>
 </body>
 </html>

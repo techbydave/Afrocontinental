@@ -26,30 +26,17 @@
   function note(el, msg, ok) { el.textContent = msg; el.className = "note " + (ok === undefined ? "" : ok ? "ok" : "err"); }
 
   /* ---------- Auth ---------- */
-  let mode = "signin";
-  $$(".auth .seg button").forEach(b => b.addEventListener("click", () => {
-    mode = b.dataset.mode; $$(".auth .seg button").forEach(x => x.classList.toggle("active", x === b));
-    $("#authBtn").textContent = mode === "signin" ? "Sign in" : "Create account";
-    $("#authForm [name=password]").autocomplete = mode === "signin" ? "current-password" : "new-password";
-    note($("#authNote"), "");
-  }));
   $("#authForm").addEventListener("submit", async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target)); const email = toEmail(f.email), password = f.password;
-    const n = $("#authNote"); note(n, mode === "signin" ? "Signing in…" : "Creating account…");
-    if (mode === "signin") {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return note(n, error.message === "Invalid login credentials" ? "Wrong username/email or password." : error.message, false);
-    } else {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split("#")[0] } });
-      if (error) return note(n, /database error|team list/i.test(error.message) ? "That username or email isn't on the team list yet. Ask the owner to add it under Team logins." : error.message, false);
-      if (!data.session) return note(n, isUsername(email) ? "Account created, but email confirmation is still switched on in Supabase, so username logins can't finish. Ask the owner to turn off Confirm email." : "Check your email to confirm your account, then sign in here.", !isUsername(email));
-    }
+    const n = $("#authNote"); note(n, "Signing in…");
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return note(n, error.message === "Invalid login credentials" ? "Wrong username/email or password." : error.message, false);
   });
   $("#forgotBtn").addEventListener("click", async () => {
     const raw = $("#authForm [name=email]").value.trim();
     if (!raw) return note($("#authNote"), "Type your email first, then tap Forgot password.", false);
-    if (!raw.includes("@")) return note($("#authNote"), "Username logins can't reset by email. Ask the owner to remove and re-add your username, then create the account again.", false);
+    if (!raw.includes("@")) return note($("#authNote"), "Usernames can't reset by email. Ask the owner to set a new password for you in Team logins.", false);
     const email = raw.toLowerCase();
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
     note($("#authNote"), error ? error.message : "Password reset link sent. Check your email.", !error);
@@ -347,7 +334,7 @@
       return `<tr data-email="${esc(s.email)}"><td>${esc(s.name || "")}</td><td>${esc(display(s.email))}${isUsername(s.email) ? ` <span class="muted small">(username)</span>` : ""}</td>
         <td><select data-role ${self ? "disabled" : ""}>${["staff", "manager", "owner"].map(r => `<option ${r === s.role ? "selected" : ""}>${r}</option>`).join("")}</select></td>
         <td><label class="tog"><input type="checkbox" data-active ${s.active ? "checked" : ""} ${self ? "disabled" : ""}><span></span></label></td>
-        <td>${self ? `<span class="muted small">You</span>` : `<button class="btn danger" data-rm>Remove</button>`}</td></tr>`;
+        <td class="acts-cell"><button class="btn" data-pw>New password</button>${self ? ` <span class="muted small">You</span>` : ` <button class="btn danger" data-rm>Remove</button>`}</td></tr>`;
     }).join("");
   }
   $("#teamTable").addEventListener("change", async e => {
@@ -356,17 +343,31 @@
     const { error } = await sb.from("afro_staff").update(patch).eq("email", email);
     toast(error ? error.message : "Team updated", !!error);
   });
+  async function staffAdmin(body) {
+    const { data, error } = await sb.functions.invoke("afro-staff-admin", { body });
+    if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); }
+    if (data?.error) throw new Error(data.error); return data;
+  }
   $("#teamTable").addEventListener("click", async e => {
-    if (!e.target.matches("[data-rm]")) return; const email = e.target.closest("tr").dataset.email;
-    if (!confirm(`Remove ${email}? They'll lose dashboard access right away.`)) return;
-    const { error } = await sb.from("afro_staff").delete().eq("email", email);
-    toast(error ? error.message : "Removed", !!error); loadTeam();
+    const tr = e.target.closest("tr"); if (!tr) return; const email = tr.dataset.email;
+    if (e.target.matches("[data-pw]")) {
+      const pw = prompt(`New password for ${display(email)} (at least 6 characters):`); if (!pw) return;
+      if (pw.length < 6) return toast("Password must be at least 6 characters", true);
+      try { await staffAdmin({ action: "set_password", email, password: pw }); toast(`Password updated for ${display(email)}`); } catch (err) { toast(err.message, true); }
+    }
+    if (e.target.matches("[data-rm]")) {
+      if (!confirm(`Remove ${display(email)}? Their login is deleted and they lose access right away.`)) return;
+      try { await staffAdmin({ action: "delete", email }); toast("Removed"); } catch (err) { toast(err.message, true); }
+      loadTeam();
+    }
   });
   $("#teamForm").addEventListener("submit", async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
-    const { error } = await sb.from("afro_staff").upsert({ email: toEmail(f.email), name: f.name, role: f.role, active: true });
-    note($("#teamNote"), error ? error.message : `Added. Send ${f.email.trim()} the dashboard link so they can create their account.`, !error);
-    if (!error) { e.target.reset(); loadTeam(); }
+    note($("#teamNote"), "Creating login…");
+    try {
+      await staffAdmin({ action: "create", email: toEmail(f.email), name: f.name, role: f.role, password: f.password });
+      note($("#teamNote"), `Done. ${f.email.trim()} can now sign in with that password.`, true); e.target.reset(); loadTeam();
+    } catch (err) { note($("#teamNote"), err.message, false); }
   });
 
   /* ---------- Business cards & flyers ---------- */
