@@ -130,8 +130,7 @@ h2::after{{content:"";flex:1;height:2px;background:repeating-linear-gradient(90d
 .foot{{position:absolute;left:.5in;right:.5in;bottom:.32in;display:flex;justify-content:space-between;font-size:9px;color:#7A6452}}
 /* cover */
 .cover{{background:#1B0F0A;color:#FFF8EA;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.9in .8in}}
-.cover::before{{content:"";position:absolute;width:6.5in;height:6.5in;border-radius:50%;left:50%;top:44%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(196,87,42,.45) 0,rgba(196,87,42,.12) 45%,transparent 70%)}}
-.cover>*{{position:relative}}
+.cover>*{{position:relative}} .cover>.k{{position:absolute;width:100%}}
 .cover img.logo{{width:1.35in;margin-bottom:.25in}}
 .cover .eyb{{letter-spacing:.35em;font-size:12px;font-weight:700;color:#F2A900;margin-bottom:12px}}
 .cover h1{{font-family:F;font-weight:900;font-size:82px;line-height:.88;letter-spacing:-.03em}}
@@ -170,7 +169,6 @@ HTML = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style>
   <div class="tag">A taste of home, served hot.</div>
   <div class="sub">Authentic Ghanaian &amp; West African Kitchen</div>
   <div class="orn"><i></i></div>
-  <div class="rate"><b>4.7★</b>from 4,000+ ratings on Uber Eats</div>
   <div class="info">
     <div><b>Visit</b>849 Albion Rd<br>Etobicoke, ON M9V 1H2<br><span class="ph">416-519-6740</span><br>afrocontinental.online</div>
     <div><b>Hours</b>Tue – Thu · 11 AM – 9 PM<br>Fri · 12 – 9 PM<br>Sat · 11 AM – 9 PM<br>Sun · 12 – 8 PM<br>Mon · Closed</div>
