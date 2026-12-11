@@ -39,6 +39,6 @@ Row Level Security: the public can read the menu/settings and send messages/visi
 ## Go live (GitHub Pages)
 
 1. Repo **Settings → Pages → Source: Deploy from a branch → `main` / root**.
-2. Site: `https://techbydave.github.io/Afrocontinental/` · Dashboard: `…/Afrocontinental/dashboard/`
+2. Site: `https://afrocontinental.online/` · Dashboard: `https://afrocontinental.online/dashboard/` (custom domain via the `CNAME` file; DNS at Namecheap: 4 A records on `@` to GitHub Pages + `www` CNAME to `techbydave.github.io`)
 3. Optional custom domain: add it under Pages, then point the domain's DNS at GitHub Pages.
 4. Supabase → Authentication → URL Configuration: Site URL is set to the dashboard. If you add a custom domain, update it there too.

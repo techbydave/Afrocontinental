@@ -304,7 +304,7 @@
     renderMailActions();
     const bc = $("#bcForm");
     bc.name.value = S.me?.name || ""; bc.title.value = S.role === "owner" ? "Owner" : S.role === "manager" ? "Manager" : "";
-    bc.phone.value = info.phone || ""; bc.email.value = info.email || ""; bc.web.value = location.hostname || "";
+    bc.phone.value = info.phone || ""; bc.email.value = info.email || ""; bc.web.value = /github\.io$/.test(location.hostname) ? "afrocontinental.online" : (location.hostname || "afrocontinental.online");
   }
   async function saveSetting(key, value, noteEl) {
     const { error } = await sb.from("afro_settings").upsert({ key, value, updated_at: new Date().toISOString() });

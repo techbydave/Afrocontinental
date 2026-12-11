@@ -13,9 +13,12 @@ const json = (b: unknown, status = 200) =>
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    const url = Deno.env.get("SUPABASE_URL")!;
-    const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const env = (k: string) => Deno.env.get(k) || "";
+    const fromJson = (k: string) => { try { const o = JSON.parse(env(k) || "{}"); return o.default || Object.values(o)[0] || ""; } catch { return ""; } };
+    const url = env("SUPABASE_URL");
+    const anon = env("SUPABASE_ANON_KEY") || env("SUPABASE_PUBLISHABLE_KEY") || fromJson("SUPABASE_PUBLISHABLE_KEYS");
+    const service = env("SUPABASE_SERVICE_ROLE_KEY") || env("SUPABASE_SECRET_KEY") || fromJson("SUPABASE_SECRET_KEYS");
+    if (!url || !anon || !service) return json({ error: "Server keys missing in the Edge Function environment." }, 500);
     const authHeader = req.headers.get("Authorization") ?? "";
 
     // Who is calling? Must be an active owner.
