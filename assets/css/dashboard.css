@@ -118,7 +118,7 @@ code{background:#F3E8D3;padding:2px 6px;border-radius:6px;font-size:.88em;word-b
 .empty{padding:40px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:16px}
 
 /* Downloads */
-.dl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .dl{background:var(--cocoa);color:var(--cream);border-radius:18px;padding:20px;text-decoration:none;display:grid;gap:4px;transition:transform .2s}
 .dl:hover{transform:translateY(-3px)}
 .dl::before{content:"↓";width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--cocoa);display:grid;place-items:center;font-weight:900;margin-bottom:8px}
