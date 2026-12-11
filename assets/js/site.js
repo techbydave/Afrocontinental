@@ -52,8 +52,9 @@
     const tel = (i.phone || "").replace(/[^\d+]/g, "");
     $("#phoneLink").textContent = i.phone; $("#phoneLink").href = "tel:" + tel;
     $("#dirLink").href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(i.address);
-    const soc = [["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"]].filter(([k]) => i[k]);
-    $("#socials").innerHTML = soc.map(([k, l]) => `<a href="${esc(i[k])}" target="_blank" rel="noopener">${l}</a>`).join("");
+    const links = (Array.isArray(i.links) ? i.links : [["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"]].filter(([k]) => i[k]).map(([k, l]) => ({ label: l, url: i[k] })))
+      .filter(l => l && l.label && /^https?:\/\//i.test(l.url || ""));
+    $("#socials").innerHTML = links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
     $("#year").textContent = new Date().getFullYear();
     renderHours();
   }

@@ -285,7 +285,9 @@
     const { data } = await sb.from("afro_settings").select("*");
     (data || []).forEach(r => (S.settings[r.key] = r.value));
     const info = S.settings.info || {};
-    $$("#infoForm input").forEach(i => (i.value = info[i.name] || ""));
+    $$("#infoForm > label input").forEach(i => (i.value = info[i.name] || ""));
+    let links = Array.isArray(info.links) ? info.links : [["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"]].filter(([k]) => info[k]).map(([k, l]) => ({ label: l, url: info[k] }));
+    $("#linksList").innerHTML = ""; links.forEach(addLinkRow);
     const hrs = S.settings.hours || {};
     $("#hoursForm").innerHTML = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(d => `<label class="hours-row"><span>${d}</span><input name="${d}" value="${esc(hrs[d] || "")}"></label>`).join("") + `<button class="btn primary" type="submit">Save hours</button><p class="note" id="hoursNote"></p>`;
     const ann = S.settings.announcement || {};
@@ -299,7 +301,29 @@
     if (noteEl) note(noteEl, error ? error.message : "Saved. The website is updated.", !error);
     if (!error) S.settings[key] = value; return !error;
   }
-  $("#infoForm").addEventListener("submit", e => { e.preventDefault(); const v = { ...(S.settings.info || {}), ...Object.fromEntries(new FormData(e.target)) }; saveSetting("info", v, $("#infoNote")); });
+  function addLinkRow(l = {}) {
+    const row = document.createElement("div"); row.className = "link-row";
+    row.innerHTML = `<input class="l-label" placeholder="Name, e.g. Instagram" maxlength="40" value="${esc(l.label || "")}"><input class="l-url" placeholder="https://…" value="${esc(l.url || "")}"><button type="button" class="icon" title="Remove link" aria-label="Remove link">✕</button>`;
+    $("button", row).addEventListener("click", () => row.remove());
+    $("#linksList").appendChild(row); return row;
+  }
+  $("#addLinkBtn").addEventListener("click", () => $(".l-label", addLinkRow()).focus());
+  $("#infoForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const base = {}; $$("#infoForm > label input").forEach(i => (base[i.name] = i.value.trim()));
+    let bad = false;
+    const links = $$("#linksList .link-row").map(r => {
+      const label = $(".l-label", r).value.trim(); let url = $(".l-url", r).value.trim();
+      if (!label && !url) return null;
+      if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+      if (!label || !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(url)) { bad = true; r.classList.add("err"); return null; }
+      r.classList.remove("err"); return { label, url };
+    }).filter(Boolean);
+    if (bad) return note($("#infoNote"), "Each link needs a name and a web address.", false);
+    const v = { ...(S.settings.info || {}), ...base, links };
+    delete v.instagram; delete v.facebook; delete v.tiktok;
+    saveSetting("info", v, $("#infoNote"));
+  });
   $("#hoursForm").addEventListener("submit", e => { e.preventDefault(); saveSetting("hours", Object.fromEntries(new FormData(e.target)), $("#hoursNote")); });
   $("#annForm").addEventListener("submit", e => { e.preventDefault(); const f = new FormData(e.target); saveSetting("announcement", { on: f.get("on") === "on", text: f.get("text") }, $("#annNote")); });
 

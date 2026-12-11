@@ -7,7 +7,7 @@
   <title>Afro Continental — Staff Dashboard</title>
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/dashboard.css?v=20261211e">
+  <link rel="stylesheet" href="../assets/css/dashboard.css?v=20261211f">
 </head>
 <body>
 
@@ -157,9 +157,12 @@
             <label>Email<input name="email" type="email" placeholder="admin@afrocontinental.online"></label>
             <label>Address<input name="address"></label>
             <label>Uber Eats link<input name="uber"></label>
-            <label>Instagram link<input name="instagram" placeholder="https://instagram.com/…"></label>
-            <label>Facebook link<input name="facebook"></label>
-            <label>TikTok link<input name="tiktok"></label>
+            <div class="links-block">
+              <span class="links-title">Links on the website</span>
+              <div id="linksList" class="links-list"></div>
+              <button type="button" class="btn" id="addLinkBtn">+ Add link</button>
+              <p class="muted small">Instagram, Facebook, TikTok, WhatsApp, DoorDash… each one shows as a button in the website's Visit section.</p>
+            </div>
             <button class="btn primary" type="submit">Save info</button>
             <p class="note" id="infoNote"></p>
           </form>
@@ -229,7 +232,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-<script src="../assets/js/config.js?v=20261211e"></script>
-<script src="../assets/js/dashboard.js?v=20261211e"></script>
+<script src="../assets/js/config.js?v=20261211f"></script>
+<script src="../assets/js/dashboard.js?v=20261211f"></script>
 </body>
 </html>
