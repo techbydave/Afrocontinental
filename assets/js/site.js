@@ -51,6 +51,7 @@
     $("#addr").textContent = i.address;
     const tel = (i.phone || "").replace(/[^\d+]/g, "");
     $("#phoneLink").textContent = i.phone; $("#phoneLink").href = "tel:" + tel;
+    $$("[data-call]").forEach(a => (a.href = "tel:" + tel)); $$("[data-phone]").forEach(b => (b.textContent = i.phone));
     $("#dirLink").href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(i.address);
     const links = (Array.isArray(i.links) ? i.links : [["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"]].filter(([k]) => i[k]).map(([k, l]) => ({ label: l, url: i[k] })))
       .filter(l => l && l.label && /^https?:\/\//i.test(l.url || ""));
@@ -387,7 +388,6 @@
     if (e.key === "Enter" && e.target.matches(".item, .sig-card")) openItem(e.target.dataset.id);
   });
   let qT; $("#menuSearch").addEventListener("input", e => { clearTimeout(qT); qT = setTimeout(() => { state.q = e.target.value; renderMenu(); }, 160); });
-  bindForm($("#cateringForm"), $("#cateringNote"));
   bindForm($("#contactForm"), $("#contactNote"));
 
   /* ---------- Boot ---------- */

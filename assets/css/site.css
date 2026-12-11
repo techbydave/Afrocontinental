@@ -290,3 +290,9 @@ body.has-announce .nav{top:38px} body.has-announce .nav.scrolled{top:0}
 .modal-body .m-foot .btn{width:100%}
 
 .dl-grid.solo{grid-template-columns:1fr;max-width:620px}
+
+.call-card{text-align:left}
+.call-card p{color:#5A4434;font-size:1rem;line-height:1.6}
+.call-btn{width:100%;font-size:1.35rem;padding:20px 24px;margin:6px 0 2px}
+.call-btn b{font-family:var(--serif);font-weight:900;letter-spacing:.01em}
+.call-card .call-note{font-size:.88rem;color:#7A6452}
