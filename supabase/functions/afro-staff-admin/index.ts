@@ -32,6 +32,9 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const email = String(body.email ?? "").trim().toLowerCase();
     if (!email.includes("@")) return json({ error: "Missing username or email." }, 400);
+    // Protected logins can't be changed or removed from the dashboard.
+    const PROTECTED = ["dave@techbydave.com"];
+    if (PROTECTED.includes(email)) return json({ error: "This login is protected and can't be changed." }, 403);
 
     const findUser = async () => {
       for (let page = 1; page <= 20; page++) {

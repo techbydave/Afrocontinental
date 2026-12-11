@@ -197,3 +197,6 @@ code{background:#F3E8D3;padding:2px 6px;border-radius:6px;font-size:.88em;word-b
 .tog.small span::before{width:18px;height:18px}
 .tog.small input:checked+span::before{transform:translateX(18px)}
 @media (max-width:600px){.oc{grid-template-columns:44px 1fr 36px}.oc .price-in{grid-column:2}.oc [data-delc]{grid-row:1;grid-column:3}}
+
+.pill-role{display:inline-block;padding:4px 10px;border-radius:999px;background:#f3e7cf;color:var(--cocoa);font-weight:700;font-size:.82rem}
+tr.locked td{background:rgba(242,169,0,.06)}

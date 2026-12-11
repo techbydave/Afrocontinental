@@ -9,6 +9,9 @@
   const RANK = { staff: 1, manager: 2, owner: 3 };
   // Usernames (no "@") are stored as <name>@afro-staff.invalid, a reserved domain that can never receive mail.
   const STAFF_DOMAIN = "afro-staff.invalid";
+  // Protected logins: shown with a fixed title and locked on the Team page (role, access, password and removal can't be changed).
+  const PROTECTED = { "dave@techbydave.com": "UX designer" };
+  const protectedTitle = email => PROTECTED[(email || "").toLowerCase()];
   const toEmail = v => { v = String(v || "").trim().toLowerCase(); return v.includes("@") ? v : v.replace(/[^a-z0-9._-]/g, "") + "@" + STAFF_DOMAIN; };
   const isUsername = e => String(e || "").toLowerCase().endsWith("@" + STAFF_DOMAIN);
   const display = e => (isUsername(e) ? e.split("@")[0] : e);
@@ -65,7 +68,7 @@
     const { data: me } = await sb.from("afro_staff").select("*").ilike("email", S.user.email).maybeSingle();
     S.me = me || { email: S.user.email };
     $("#meName").textContent = S.me.name || display(S.user.email).split("@")[0];
-    $("#meRole").textContent = role;
+    $("#meRole").textContent = protectedTitle(S.user.email) || role;
     $$("[data-min]").forEach(el => (el.hidden = !can(el.dataset.min)));
     $("#dashLink").textContent = location.href.split("#")[0];
     show("appView");
@@ -363,7 +366,7 @@
     const ann = S.settings.announcement || {};
     $("#annForm [name=on]").checked = !!ann.on; $("#annForm [name=text]").value = ann.text || "";
     const bc = $("#bcForm");
-    bc.name.value = S.me?.name || ""; bc.title.value = S.role === "owner" ? "Owner" : S.role === "manager" ? "Manager" : "";
+    bc.name.value = S.me?.name || ""; bc.title.value = protectedTitle(S.user.email) || (S.role === "owner" ? "Owner" : S.role === "manager" ? "Manager" : "");
     bc.phone.value = info.phone || ""; bc.email.value = info.email || ""; bc.web.value = /github\.io$/.test(location.hostname) ? "afrocontinental.online" : (location.hostname || "afrocontinental.online");
   }
   async function saveSetting(key, value, noteEl) {
@@ -404,6 +407,10 @@
     if (error) return toast(error.message, true);
     $("#teamTable").innerHTML = `<tr><th>Name</th><th>Email</th><th>Role</th><th>Access</th><th></th></tr>` + data.map(s => {
       const self = s.email.toLowerCase() === S.user.email.toLowerCase();
+      const locked = protectedTitle(s.email);
+      if (locked) return `<tr data-email="${esc(s.email)}" class="locked"><td>${esc(s.name || "")}</td><td>${esc(display(s.email))}</td>
+        <td><span class="pill-role">${esc(locked)}</span></td><td><span class="muted small">Always on</span></td>
+        <td class="acts-cell"><span class="muted small">🔒 ${self ? "You · " : ""}Can't be changed</span></td></tr>`;
       return `<tr data-email="${esc(s.email)}"><td>${esc(s.name || "")}</td><td>${esc(display(s.email))}${isUsername(s.email) ? ` <span class="muted small">(username)</span>` : ""}</td>
         <td><select data-role ${self ? "disabled" : ""}>${["staff", "manager", "owner"].map(r => `<option ${r === s.role ? "selected" : ""}>${r}</option>`).join("")}</select></td>
         <td><label class="tog"><input type="checkbox" data-active ${s.active ? "checked" : ""} ${self ? "disabled" : ""}><span></span></label></td>
@@ -412,6 +419,7 @@
   }
   $("#teamTable").addEventListener("change", async e => {
     const email = e.target.closest("tr").dataset.email;
+    if (protectedTitle(email)) return loadTeam();
     const patch = e.target.matches("[data-role]") ? { role: e.target.value } : { active: e.target.checked };
     const { error } = await sb.from("afro_staff").update(patch).eq("email", email);
     toast(error ? error.message : "Team updated", !!error);
@@ -423,6 +431,7 @@
   }
   $("#teamTable").addEventListener("click", async e => {
     const tr = e.target.closest("tr"); if (!tr) return; const email = tr.dataset.email;
+    if (protectedTitle(email)) return;
     if (e.target.matches("[data-pw]")) {
       const pw = prompt(`New password for ${display(email)} (at least 6 characters):`); if (!pw) return;
       if (pw.length < 6) return toast("Password must be at least 6 characters", true);
