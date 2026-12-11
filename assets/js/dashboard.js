@@ -245,16 +245,6 @@
       await updateItem(photoTarget, { image_url: url }); renderMenu(); toast("Photo updated on the website");
     } catch (err) { toast("Upload failed: " + err.message, true); }
   });
-  $("#migratePhotos").addEventListener("click", async () => {
-    const list = S.items.filter(i => i.image_url && !i.image_url.includes("supabase.co")); const n = $("#migrateNote");
-    if (!list.length) return note(n, "All photos are already in your storage.", true);
-    let ok = 0;
-    for (const [k, it] of list.entries()) {
-      note(n, `Copying ${k + 1} of ${list.length}: ${it.name}…`);
-      try { const b = await (await fetch(it.image_url)).blob(); const url = await uploadPhoto(it.id, b); await updateItem(it.id, { image_url: url }); ok++; } catch (err) { console.warn(it.name, err); }
-    }
-    renderMenu(); note(n, ok === list.length ? `Done. ${ok} photos copied.` : `${ok} of ${list.length} copied. For the rest, save the photo and upload it by tapping the dish.`, ok === list.length);
-  });
 
   /* ---------- Messages ---------- */
   async function loadMessages() {
