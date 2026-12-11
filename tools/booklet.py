@@ -1,6 +1,18 @@
 import html, asyncio
 from playwright.async_api import async_playwright
 e = html.escape
+import urllib.parse as _up
+def kente_uri(w=816, h=20):
+    seq=[("#F2A900",26),("#1B0F0A",4),("#C8102E",12),("#1B0F0A",4),("#0B7A4B",16),("#1B0F0A",4)]
+    x=0; rects=[]
+    while x<w:
+        for c,sw in seq:
+            if x>=w: break
+            rects.append(f'<rect x="{x}" y="0" width="{sw}" height="{h}" fill="{c}"/>'); x+=sw
+    svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="none">'+"".join(rects)+'</svg>'
+    return "url(\"data:image/svg+xml;utf8,"+_up.quote(svg)+"\")"
+KENTE_IMG = kente_uri()
+
 D = "/home/claude/work/print/"
 OUT = "/home/claude/afrocontinental/downloads/afro-continental-booklet-menu.pdf"
 
@@ -99,7 +111,7 @@ CSS = f"""
 *{{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 body{{font-family:S;color:#1B0F0A}}
 .pg{{width:8.5in;height:11in;position:relative;overflow:hidden;page-break-after:always;background:#FFF8EA;padding:.62in .5in .55in}}
-.k{{position:absolute;left:0;right:0;height:.2in;background:{KENTE}}} .k.t{{top:0}} .k.b{{bottom:0}}
+.k{{position:absolute;left:0;right:0;height:.2in;background:{KENTE_IMG} 0 0/100% 100% no-repeat}} .k.t{{top:0}} .k.b{{bottom:0}}
 .k.thin{{height:.09in}}
 .head{{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #1B0F0A;padding-bottom:5px;margin-bottom:12px}}
 .head h1{{font-family:F;font-weight:900;font-size:30px;letter-spacing:-.01em}}
@@ -107,7 +119,7 @@ body{{font-family:S;color:#1B0F0A}}
 .head span{{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7A6452;font-weight:700}}
 .cols{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 .3in}}
 h2{{font-family:F;font-weight:900;font-size:19px;color:#C4572A;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px;margin:2px 0 8px}}
-h2::after{{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,#C4572A 0 6px,transparent 6px 10px)}}
+h2::after{{content:"";flex:1;border-top:2px dashed #C4572A}}
 .d{{margin-bottom:10px;break-inside:avoid}}
 .dn,.s{{display:flex;align-items:baseline;gap:6px}}
 .dn .n{{font-family:F;font-weight:700;font-size:14.5px}}
@@ -141,12 +153,12 @@ h2::after{{content:"";flex:1;height:2px;background:repeating-linear-gradient(90d
 .orn i{{width:12px;height:12px;border:2px solid #F2A900;transform:rotate(45deg);display:block}}
 .rate{{font-size:14px;opacity:.9}} .rate b{{font-family:F;font-size:26px;color:#F2A900;margin-right:6px}}
 .info{{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:.45in;text-align:left;font-size:12.5px;line-height:1.6;padding-top:.32in;width:100%;position:relative}}
-.info::before{{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:{KENTE}}}
+.info::before{{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:{KENTE_IMG} 0 0/100% 100% no-repeat}}
 .info b{{color:#F2A900;letter-spacing:.14em;font-size:10px;text-transform:uppercase;display:block;margin-bottom:4px}}
 .info .ph{{font-family:F;font-weight:900;font-size:22px;color:#FFF8EA}}
 /* back */
 .tray{{background:#1B0F0A;color:#FFF8EA;border-radius:14px;padding:16px 18px;margin-bottom:16px}}
-.tray h2{{color:#F2A900;margin:0 0 6px}} .tray h2::after{{background:repeating-linear-gradient(90deg,#F2A900 0 6px,transparent 6px 10px)}}
+.tray h2{{color:#F2A900;margin:0 0 6px}} .tray h2::after{{border-top-color:#F2A900}}
 .tray .row{{display:flex;justify-content:space-between;align-items:baseline;font-family:F;font-weight:700;font-size:17px}}
 .tray .row span{{font-weight:900;color:#F2A900}}
 .tray p{{font-size:11px;opacity:.85;margin-top:4px}}

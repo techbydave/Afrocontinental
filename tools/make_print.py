@@ -5,6 +5,18 @@ D = "/home/claude/work/print/"
 OUT = "/home/claude/afrocontinental/downloads/"
 menu = json.load(open("/home/claude/work/menu.json"))
 e = html.escape
+import urllib.parse as _up
+def kente_uri(w=816, h=20):
+    seq=[("#F2A900",26),("#1B0F0A",4),("#C8102E",12),("#1B0F0A",4),("#0B7A4B",16),("#1B0F0A",4)]
+    x=0; rects=[]
+    while x<w:
+        for c,sw in seq:
+            if x>=w: break
+            rects.append(f'<rect x="{x}" y="0" width="{sw}" height="{h}" fill="{c}"/>'); x+=sw
+    svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="none">'+"".join(rects)+'</svg>'
+    return "url(\"data:image/svg+xml;utf8,"+_up.quote(svg)+"\")"
+KENTE_IMG = kente_uri()
+
 ADDR, PHONE, SITE = "849 Albion Rd, Etobicoke, ON M9V 1H2", "416-519-6740", "afrocontinental.online"
 
 FONTS = """
@@ -30,7 +42,7 @@ p1 = [c for c in cats if c[0] in ("Rice Dishes", "Traditional Dishes", "Fried Di
 p2 = [c for c in cats if c[0] in ("Sides", "Add-Ons", "Beverages")]
 menu_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 .page{{width:8.5in;height:11in;background:#FFF8EA;position:relative;overflow:hidden;page-break-after:always;padding:.55in .6in .5in}}
-.k{{position:absolute;left:0;right:0;height:.16in;background:{KENTE}}} .k.t{{top:0}} .k.b{{bottom:0}}
+.k{{position:absolute;left:0;right:0;height:.16in;background:{KENTE_IMG} 0 0/100% 100% no-repeat}} .k.t{{top:0}} .k.b{{bottom:0}}
 header{{display:flex;align-items:center;gap:18px;margin-bottom:6px}} header img{{width:78px}}
 h1{{font-family:F;font-weight:900;font-size:44px;line-height:.9;letter-spacing:-.02em}}
 h1 em{{font-style:italic;font-weight:500;color:#C4572A}}
@@ -41,7 +53,7 @@ h1 em{{font-style:italic;font-weight:500;color:#C4572A}}
 .page1 .it b{{font-size:14.5px}} .page1 .it span{{font-size:11px}} .page1 .it{{margin-bottom:8px}} .page1 .cat h2{{font-size:21px;margin-bottom:9px}} .page1 .it em{{font-size:15px}} .page1 .cat{{margin-bottom:18px}}
 .page2 .it b{{font-size:14px}} .page2 .it{{margin-bottom:9px}}
 .cat h2{{font-family:F;font-weight:900;font-size:20px;color:#C4572A;text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px;display:flex;gap:8px;align-items:center}}
-.cat h2::after{{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,#C4572A 0 6px,transparent 6px 10px)}}
+.cat h2::after{{content:"";flex:1;border-top:2px dashed #C4572A}}
 .it{{display:flex;align-items:baseline;gap:6px;margin-bottom:7px;break-inside:avoid}}
 .it b{{font-size:13px;display:block}} .it span{{font-size:10.5px;color:#7A6452;line-height:1.3;display:block}}
 .it i{{flex:1;border-bottom:1.5px dotted #C9B597;min-width:14px;transform:translateY(-4px)}}
@@ -74,8 +86,7 @@ sig = [("Waakye & coleslaw", 18), ("Jollof Rice & coleslaw", 17), ("Fufu & soup"
 sig_html = "".join(f'<div class="d"><span>0{i+1}</span><b>{e(n)}</b><em>{price(p)}</em></div>' for i, (n, p) in enumerate(sig))
 flyer_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 .fl{{width:8.5in;height:11in;background:#1B0F0A;color:#FFF8EA;position:relative;overflow:hidden;padding:.6in .6in .5in}}
-.fl::before{{content:"";position:absolute;width:7in;height:7in;border-radius:50%;right:-2.6in;top:-2.2in;background:radial-gradient(circle,#C4572A 0,#8E3415 45%,transparent 70%);opacity:.7}}
-.k{{position:absolute;left:0;right:0;height:.22in;background:{KENTE}}} .k.t{{top:0}} .k.b{{bottom:0}}
+.k{{position:absolute;left:0;right:0;height:.22in;background:{KENTE_IMG} 0 0/100% 100% no-repeat}} .k.t{{top:0}} .k.b{{bottom:0}}
 .top{{display:flex;align-items:center;gap:14px;position:relative}} .top img{{width:70px}}
 .top b{{font-family:F;font-weight:900;font-size:22px;line-height:.95;color:#F2A900}}
 h1{{font-family:F;font-weight:900;font-size:104px;line-height:.86;letter-spacing:-.04em;margin:.45in 0 .2in;position:relative}}
@@ -111,7 +122,7 @@ cards_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 .f{{background:#1B0F0A;color:#FFF8EA;padding:.2in .22in .26in;display:flex;flex-direction:column;justify-content:space-between}}
 .row{{display:flex;align-items:center;gap:10px}} .row img{{width:44px}} .nm{{font-family:F;font-weight:900;font-size:15px;line-height:.95;color:#F2A900}}
 .t{{font-family:F;font-weight:900;font-size:20px}} .l{{font-size:9.5px;line-height:1.5;opacity:.85;margin-top:3px}}
-.kk{{position:absolute;left:0;right:0;bottom:0;height:7px;background:{KENTE};background-size:auto}} .kk.top{{top:0;bottom:auto}}
+.kk{{position:absolute;left:0;right:0;bottom:0;height:7px;background:{KENTE_IMG} 0 0/100% 100% no-repeat}} .kk.top{{top:0;bottom:auto}}
 .b{{background:#FFF8EA;display:grid;place-items:center}}
 .bw{{display:flex;gap:14px;align-items:center;padding:0 .22in}} .q{{width:1.05in}}
 .bw b{{font-family:F;font-weight:900;font-size:16px;display:block}} .bw span{{display:block;font-size:9.5px;color:#7A6452;margin-top:4px}} .bw .o{{color:#C4572A;font-weight:700}}
