@@ -148,6 +148,7 @@
           <label class="price-in"><span>$</span><input data-f="price" type="number" step="0.01" min="0" value="${Number(i.price).toFixed(2)}" ${m ? "" : "disabled"} aria-label="Price"></label>
           <div class="stock"><label class="tog"><input type="checkbox" data-stock ${i.in_stock ? "checked" : ""} aria-label="In stock"><span></span></label><span class="lbl ${i.in_stock ? "in" : "outl"}">${i.in_stock ? "In stock" : "Sold out"}</span></div>
           <div class="acts">
+            <button class="icon opt-btn ${optCount(i) ? "has" : ""}" data-opts title="Options & add-ons">☰${optCount(i) ? `<b>${optCount(i)}</b>` : ""}${optOut(i) ? `<i class="dot" title="Some options sold out"></i>` : ""}</button>
             <button class="icon ${i.featured ? "on" : ""}" data-toggle="featured" title="Show in 'Most loved' on homepage" ${m ? "" : "disabled"}>★</button>
             <button class="icon ${i.hidden ? "on" : ""}" data-toggle="hidden" title="${i.hidden ? "Hidden from website" : "Hide from website"}" ${m ? "" : "disabled"}>${i.hidden ? "◌" : "◉"}</button>
             <button class="icon" data-del title="Delete dish" ${m ? "" : "disabled"}>🗑</button>
@@ -195,6 +196,7 @@
   $("#menuList").addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t || t.disabled) return;
     const it = itemOf(t), row = rowOf(t);
+    if (t.hasAttribute("data-opts")) return openOptions(it);
     if (t.dataset.toggle) { const k = t.dataset.toggle; if (await updateItem(it.id, { [k]: !it[k] }, row)) renderMenu(); }
     if (t.hasAttribute("data-del")) {
       if (!confirm(`Delete "${it.name}" from the menu? This can't be undone. (Tip: use the eye button to hide it instead.)`)) return;
@@ -208,6 +210,74 @@
     const out = S.items.filter(i => !i.in_stock); if (!out.length) return toast("Everything is already in stock");
     for (const i of out) await sb.rpc("afro_set_stock", { item: i.id, available: true });
     out.forEach(i => (i.in_stock = true)); renderMenu(); renderSoldOut(); toast(`${out.length} dishes back in stock`);
+  });
+
+  /* Options editor */
+  const optCount = i => (Array.isArray(i.options) ? i.options.length : 0);
+  const optOut = i => (Array.isArray(i.options) ? i.options.some(g => (g.choices || []).some(c => c.available === false)) : false);
+  let optItem = null, draft = [];
+  function openOptions(it) {
+    optItem = it; draft = JSON.parse(JSON.stringify(Array.isArray(it.options) ? it.options : []));
+    $("#optTitle").textContent = it.name;
+    $("#optSub").textContent = can("manager") ? "Choices customers pick on this dish (meat, soup, add-ons…). Prices are added to the dish price." : "Untick anything you've run out of. It shows as sold out on the website straight away.";
+    ["optAddGroup", "optSave", "optCancel"].forEach(id => ($("#" + id).hidden = !can("manager")));
+    renderOpts(); $("#optDlg").showModal();
+  }
+  function renderOpts() {
+    const m = can("manager");
+    $("#optBody").innerHTML = draft.length ? draft.map((g, gi) => `
+      <div class="og" data-g="${gi}">
+        <div class="og-top">
+          ${m ? `<input class="og-name" data-k="name" value="${esc(g.name)}" placeholder="Group name, e.g. Choose your meat">` : `<b>${esc(g.name)}</b>`}
+          ${m ? `<label class="chk"><input type="checkbox" data-k="required" ${g.required ? "checked" : ""}> Required</label>
+          <label class="maxl">Max picks <input type="number" min="1" max="20" data-k="max" value="${g.max || 1}"></label>
+          <button class="icon" data-delg title="Delete this group">🗑</button>` : `<span class="muted small">${g.required ? "Required" : "Optional"}</span>`}
+        </div>
+        <div class="oc-list">
+          ${(g.choices || []).map((c, ci) => `
+            <div class="oc ${c.available === false ? "off" : ""}" data-c="${ci}">
+              <label class="tog small" title="Available"><input type="checkbox" data-k="available" ${c.available === false ? "" : "checked"}><span></span></label>
+              ${m ? `<input class="oc-name" data-k="name" value="${esc(c.name)}" placeholder="Choice name">
+              <label class="price-in sm"><span>+$</span><input data-k="price" type="number" step="0.01" min="0" value="${Number(c.price || 0).toFixed(2)}"></label>
+              <button class="icon" data-delc title="Remove choice">✕</button>` : `<span class="oc-name ro">${esc(c.name)}</span><span class="muted small">${c.price ? "+" + money(c.price) : ""}</span>`}
+            </div>`).join("")}
+        </div>
+        ${m ? `<button class="link" data-addc type="button">+ Add choice</button>` : ""}
+      </div>`).join("") : `<div class="empty">No options yet.${m ? " Tap <b>+ Add option group</b> to add choices like meat, soup or drinks." : ""}</div>`;
+  }
+  $("#optBody").addEventListener("input", e => {
+    const k = e.target.dataset.k; if (!k) return;
+    const gi = +e.target.closest(".og").dataset.g, ce = e.target.closest(".oc");
+    const tgt = ce ? draft[gi].choices[+ce.dataset.c] : draft[gi];
+    if (k === "available" || k === "required") tgt[k] = e.target.checked;
+    else if (k === "price") tgt.price = Math.max(0, Math.round((parseFloat(e.target.value) || 0) * 100) / 100);
+    else if (k === "max") tgt.max = Math.max(1, parseInt(e.target.value) || 1);
+    else tgt[k] = e.target.value;
+    if (k === "required") tgt.min = tgt.required ? 1 : 0;
+    if (ce && k === "available") ce.classList.toggle("off", !e.target.checked);
+  });
+  $("#optBody").addEventListener("change", async e => {
+    if (can("manager") || e.target.dataset.k !== "available") return;
+    // Staff: availability saves instantly through a restricted function
+    const gi = +e.target.closest(".og").dataset.g, ci = +e.target.closest(".oc").dataset.c;
+    const { error } = await sb.rpc("afro_set_option_available", { item: optItem.id, g: gi, c: ci, available: e.target.checked });
+    if (error) { e.target.checked = !e.target.checked; return toast("Couldn't update: " + error.message, true); }
+    optItem.options[gi].choices[ci].available = e.target.checked;
+    toast(`${optItem.options[gi].choices[ci].name} ${e.target.checked ? "is back" : "marked sold out"}`); renderMenu();
+  });
+  $("#optBody").addEventListener("click", e => {
+    const og = e.target.closest(".og"); if (!og) return; const gi = +og.dataset.g;
+    if (e.target.closest("[data-delg]")) { if (confirm(`Delete the "${draft[gi].name}" group?`)) { draft.splice(gi, 1); renderOpts(); } }
+    if (e.target.closest("[data-delc]")) { draft[gi].choices.splice(+e.target.closest(".oc").dataset.c, 1); renderOpts(); }
+    if (e.target.closest("[data-addc]")) { draft[gi].choices.push({ name: "", price: 0, available: true }); renderOpts(); $$(`.og[data-g="${gi}"] .oc-name`).pop()?.focus(); }
+  });
+  $("#optAddGroup").addEventListener("click", () => { draft.push({ name: "Choose your …", required: false, min: 0, max: 1, choices: [{ name: "", price: 0, available: true }] }); renderOpts(); $$(".og-name").pop()?.select(); });
+  const closeOpts = () => $("#optDlg").close();
+  $("#optClose").addEventListener("click", closeOpts); $("#optCancel").addEventListener("click", closeOpts);
+  $("#optSave").addEventListener("click", async () => {
+    const clean = draft.map(g => ({ ...g, name: String(g.name || "").trim(), choices: (g.choices || []).map(c => ({ ...c, name: String(c.name || "").trim() })).filter(c => c.name) })).filter(g => g.name && g.choices.length);
+    clean.forEach(g => { g.max = Math.min(g.max || 1, g.choices.length); g.min = g.required ? 1 : 0; });
+    if (await updateItem(optItem.id, { options: clean })) { toast(`Options saved for ${optItem.name}`); closeOpts(); renderMenu(); }
   });
 
   /* Add dish */

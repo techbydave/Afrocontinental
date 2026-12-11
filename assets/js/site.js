@@ -171,10 +171,48 @@
     $("#mName").textContent = it.name; $("#mDesc").textContent = it.description || "";
     $("#mCat").textContent = catName(it.category_id);
     $("#mPrice").textContent = money(it.price) + (it.in_stock ? "" : " · Sold out today");
+    renderOptions(it);
     const box = $(".modal-img", m);
     if (it.image_url) { $("#mImg").src = it.image_url; $("#mImg").alt = it.name; box.classList.remove("empty"); } else box.classList.add("empty");
     m.showModal();
   }
+
+  /* ---------- Item options ---------- */
+  let curItem = null;
+  function renderOptions(it) {
+    curItem = it;
+    const groups = Array.isArray(it.options) ? it.options.filter(g => g && g.choices && g.choices.length) : [];
+    $("#mOpts").innerHTML = groups.map((g, gi) => {
+      const max = g.max || (g.required ? 1 : g.choices.length);
+      const multi = max > 1;
+      const rule = g.required ? (max === 1 ? "Required · pick 1" : `Required · pick up to ${max}`) : (max === 1 ? "Optional · pick 1" : `Optional · up to ${max}`);
+      return `<fieldset class="opt-group" data-g="${gi}" data-max="${max}" data-req="${g.required ? 1 : 0}">
+        <legend><span>${esc(g.name)}</span><em class="${g.required ? "req" : ""}">${rule}</em></legend>
+        ${g.choices.map((c, ci) => {
+          const off = c.available === false;
+          return `<label class="opt ${off ? "off" : ""}"><input type="${multi ? "checkbox" : "radio"}" name="g${gi}" value="${ci}" ${off ? "disabled" : ""}><span class="o-name">${esc(c.name)}</span><span class="o-price">${off ? "Sold out" : c.price ? "+" + money(c.price) : ""}</span></label>`;
+        }).join("")}
+      </fieldset>`;
+    }).join("");
+    $("#mTotalWrap").hidden = !groups.length;
+    updateTotal();
+  }
+  function updateTotal() {
+    if (!curItem) return;
+    const groups = Array.isArray(curItem.options) ? curItem.options.filter(g => g && g.choices && g.choices.length) : [];
+    let total = Number(curItem.price) || 0, missing = [];
+    $$("#mOpts .opt-group").forEach(fs => {
+      const g = groups[+fs.dataset.g]; const max = +fs.dataset.max;
+      const picked = $$("input:checked", fs);
+      picked.forEach(i => (total += Number(g.choices[+i.value].price) || 0));
+      if (max > 1) $$("input[type=checkbox]", fs).forEach(i => { if (!i.checked) i.disabled = picked.length >= max || g.choices[+i.value].available === false; });
+      if (fs.dataset.req === "1" && !picked.length) missing.push(g.name.replace(/^Choose your /i, ""));
+      fs.classList.toggle("need", fs.dataset.req === "1" && !picked.length);
+    });
+    $("#mTotal").textContent = money(total);
+    $("#mHint").textContent = missing.length ? "Still to choose: " + missing.join(", ") : "Prices as listed on Uber Eats";
+  }
+  document.addEventListener("change", e => { if (e.target.closest("#mOpts")) updateTotal(); });
 
   /* ---------- Forms ---------- */
   function bindForm(form, note) {
