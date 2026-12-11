@@ -7,6 +7,11 @@
   const money = n => "$" + Number(n || 0).toFixed(2);
   const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, { auth: { persistSession: true, storageKey: "afro-dash-auth" } });
   const RANK = { staff: 1, manager: 2, owner: 3 };
+  // Usernames (no "@") are stored as <name>@afro-staff.invalid, a reserved domain that can never receive mail.
+  const STAFF_DOMAIN = "afro-staff.invalid";
+  const toEmail = v => { v = String(v || "").trim().toLowerCase(); return v.includes("@") ? v : v.replace(/[^a-z0-9._-]/g, "") + "@" + STAFF_DOMAIN; };
+  const isUsername = e => String(e || "").toLowerCase().endsWith("@" + STAFF_DOMAIN);
+  const display = e => (isUsername(e) ? e.split("@")[0] : e);
 
   const S = { user: null, role: null, me: null, cats: [], items: [], settings: {}, msgs: [], range: 30, msgFilter: "all", charts: {} };
   const can = min => (RANK[S.role] || 0) >= RANK[min];
@@ -30,20 +35,22 @@
   }));
   $("#authForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const { email, password } = Object.fromEntries(new FormData(e.target));
+    const f = Object.fromEntries(new FormData(e.target)); const email = toEmail(f.email), password = f.password;
     const n = $("#authNote"); note(n, mode === "signin" ? "Signing in…" : "Creating account…");
     if (mode === "signin") {
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return note(n, error.message === "Invalid login credentials" ? "Wrong email or password." : error.message, false);
+      if (error) return note(n, error.message === "Invalid login credentials" ? "Wrong username/email or password." : error.message, false);
     } else {
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split("#")[0] } });
-      if (error) return note(n, error.message, false);
-      if (!data.session) return note(n, "Check your email to confirm your account, then sign in here.", true);
+      if (error) return note(n, /database error|team list/i.test(error.message) ? "That username or email isn't on the team list yet. Ask the owner to add it under Team logins." : error.message, false);
+      if (!data.session) return note(n, isUsername(email) ? "Account created, but email confirmation is still switched on in Supabase, so username logins can't finish. Ask the owner to turn off Confirm email." : "Check your email to confirm your account, then sign in here.", !isUsername(email));
     }
   });
   $("#forgotBtn").addEventListener("click", async () => {
-    const email = $("#authForm [name=email]").value.trim();
-    if (!email) return note($("#authNote"), "Type your email first, then tap Forgot password.", false);
+    const raw = $("#authForm [name=email]").value.trim();
+    if (!raw) return note($("#authNote"), "Type your email first, then tap Forgot password.", false);
+    if (!raw.includes("@")) return note($("#authNote"), "Username logins can't reset by email. Ask the owner to remove and re-add your username, then create the account again.", false);
+    const email = raw.toLowerCase();
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
     note($("#authNote"), error ? error.message : "Password reset link sent. Check your email.", !error);
   });
@@ -66,11 +73,11 @@
     if (booting || S.user) return; booting = true;
     S.user = session.user;
     const { data: role } = await sb.rpc("afro_role");
-    if (!role) { $("#noAccessEmail").textContent = S.user.email; return show("noAccessView"); }
+    if (!role) { $("#noAccessEmail").textContent = display(S.user.email); return show("noAccessView"); }
     S.role = role;
     const { data: me } = await sb.from("afro_staff").select("*").ilike("email", S.user.email).maybeSingle();
     S.me = me || { email: S.user.email };
-    $("#meName").textContent = S.me.name || S.user.email.split("@")[0];
+    $("#meName").textContent = S.me.name || display(S.user.email).split("@")[0];
     $("#meRole").textContent = role;
     $$("[data-min]").forEach(el => (el.hidden = !can(el.dataset.min)));
     $("#dashLink").textContent = location.href.split("#")[0];
@@ -337,7 +344,7 @@
     if (error) return toast(error.message, true);
     $("#teamTable").innerHTML = `<tr><th>Name</th><th>Email</th><th>Role</th><th>Access</th><th></th></tr>` + data.map(s => {
       const self = s.email.toLowerCase() === S.user.email.toLowerCase();
-      return `<tr data-email="${esc(s.email)}"><td>${esc(s.name || "")}</td><td>${esc(s.email)}</td>
+      return `<tr data-email="${esc(s.email)}"><td>${esc(s.name || "")}</td><td>${esc(display(s.email))}${isUsername(s.email) ? ` <span class="muted small">(username)</span>` : ""}</td>
         <td><select data-role ${self ? "disabled" : ""}>${["staff", "manager", "owner"].map(r => `<option ${r === s.role ? "selected" : ""}>${r}</option>`).join("")}</select></td>
         <td><label class="tog"><input type="checkbox" data-active ${s.active ? "checked" : ""} ${self ? "disabled" : ""}><span></span></label></td>
         <td>${self ? `<span class="muted small">You</span>` : `<button class="btn danger" data-rm>Remove</button>`}</td></tr>`;
@@ -357,8 +364,8 @@
   });
   $("#teamForm").addEventListener("submit", async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
-    const { error } = await sb.from("afro_staff").upsert({ email: f.email.trim().toLowerCase(), name: f.name, role: f.role, active: true });
-    note($("#teamNote"), error ? error.message : `Added. Send ${f.email} the dashboard link so they can create their account.`, !error);
+    const { error } = await sb.from("afro_staff").upsert({ email: toEmail(f.email), name: f.name, role: f.role, active: true });
+    note($("#teamNote"), error ? error.message : `Added. Send ${f.email.trim()} the dashboard link so they can create their account.`, !error);
     if (!error) { e.target.reset(); loadTeam(); }
   });
 

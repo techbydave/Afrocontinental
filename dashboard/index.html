@@ -7,7 +7,7 @@
   <title>Afro Continental — Staff Dashboard</title>
   <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/dashboard.css?v=20261208c">
+  <link rel="stylesheet" href="../assets/css/dashboard.css?v=20261211a">
 </head>
 <body>
 
@@ -23,13 +23,13 @@
       <button data-mode="signup">Create account</button>
     </div>
     <form id="authForm">
-      <label>Email<input type="email" name="email" required autocomplete="username"></label>
-      <label>Password<input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+      <label>Username or email<input type="text" name="email" required autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label>Password<input type="password" name="password" required minlength="6" autocomplete="current-password"></label>
       <button class="btn primary" type="submit" id="authBtn">Sign in</button>
       <button class="link" type="button" id="forgotBtn">Forgot password?</button>
       <p class="note" id="authNote" role="status"></p>
     </form>
-    <p class="muted small">New team member? The owner adds your email in <b>Team</b> first, then you create your account here with that same email.</p>
+    <p class="muted small">New team member? The owner adds your username or email in <b>Team logins</b> first, then you tap <b>Create account</b> here with that same username or email.</p>
     <a class="back" href="../">← Back to website</a>
   </div>
 </section>
@@ -39,7 +39,7 @@
   <div class="auth-card">
     <div class="kente"></div>
     <h1>Almost there</h1>
-    <p>You're signed in as <b id="noAccessEmail"></b>, but this email isn't on the Afro Continental team yet.</p>
+    <p>You're signed in as <b id="noAccessEmail"></b>, but this login isn't on the Afro Continental team yet.</p>
     <p class="muted">Ask the owner to add it under <b>Team</b> in this dashboard, then refresh this page.</p>
     <button class="btn" id="noAccessOut">Sign out</button>
   </div>
@@ -227,7 +227,7 @@
         <div class="card">
           <h3>Add a team member</h3>
           <form id="teamForm" class="form">
-            <label>Email<input name="email" type="email" required></label>
+            <label>Username or email<input name="email" type="text" required autocapitalize="off" spellcheck="false" placeholder="e.g. kofi or kofi@gmail.com"></label>
             <label>Name<input name="name"></label>
             <label>Role
               <select name="role"><option value="staff">Staff: mark dishes sold out</option><option value="manager">Manager: prices, photos, messages, stats</option><option value="owner">Owner: everything + team</option></select>
@@ -238,9 +238,9 @@
         </div>
         <div class="card"><h3>How logins work</h3>
           <ol class="steps">
-            <li>Add their email here and pick a role.</li>
+            <li>Add a username (like <b>kofi</b>) or their email here, and pick a role.</li>
             <li>Send them the dashboard link: <code id="dashLink"></code></li>
-            <li>They click <b>Create account</b> with that email and choose a password.</li>
+            <li>They click <b>Create account</b> with that username or email and choose a password. Usernames can't reset a forgotten password by email, so if one is forgotten, remove and re-add the username.</li>
             <li>Remove or switch off someone any time and they lose access instantly.</li>
           </ol>
         </div>
@@ -266,7 +266,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-<script src="../assets/js/config.js?v=20261208c"></script>
-<script src="../assets/js/dashboard.js?v=20261208c"></script>
+<script src="../assets/js/config.js?v=20261211a"></script>
+<script src="../assets/js/dashboard.js?v=20261211a"></script>
 </body>
 </html>
