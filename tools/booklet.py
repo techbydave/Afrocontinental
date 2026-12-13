@@ -210,7 +210,7 @@ HTML = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style>
   <div class="back"><img src="qr.svg"><div>
     <div class="ph">416-519-6740</div>
     <p><b>849 Albion Rd, Etobicoke, ON M9V 1H2</b><br>Tue–Thu 11 AM–9 PM · Fri 12–9 PM · Sat 11 AM–9 PM · Sun 12–8 PM · Mon closed<br>Order pickup or delivery on <b>Uber Eats</b> · Scan for the full menu at <b>afrocontinental.online</b></p></div></div>
-  <div class="foot"><span>Prices in CAD, taxes extra. Prices and options may change.</span><span>4</span></div>
+  <div class="foot"><span>Prices in CAD, taxes extra. Menu prices subject to change without notice.</span><span>4</span></div>
 <div class="k b"></div></section>
 </body></html>"""
 
