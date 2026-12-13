@@ -13,7 +13,7 @@
   const PROTECTED = { "dave@techbydave.com": "UX designer" };
   const protectedTitle = email => PROTECTED[(email || "").toLowerCase()];
   // Sign-in usernames for logins that keep a real email (so "Forgot password" still works).
-  const ALIASES = { dave: "dave@techbydave.com" };
+  const ALIASES = { dave: "dave@techbydave.com", admin: "admin@afrocontinental.online" };
   const toEmail = v => { v = String(v || "").trim().toLowerCase(); if (v.includes("@")) return v; const u = v.replace(/[^a-z0-9._-]/g, ""); return ALIASES[u] || u + "@" + STAFF_DOMAIN; };
   const isUsername = e => String(e || "").toLowerCase().endsWith("@" + STAFF_DOMAIN);
   const aliasOf = e => Object.keys(ALIASES).find(k => ALIASES[k] === String(e || "").toLowerCase());
