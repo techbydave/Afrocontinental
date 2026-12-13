@@ -12,9 +12,12 @@
   // Protected logins: shown with a fixed title and locked on the Team page (role, access, password and removal can't be changed).
   const PROTECTED = { "dave@techbydave.com": "UX designer" };
   const protectedTitle = email => PROTECTED[(email || "").toLowerCase()];
-  const toEmail = v => { v = String(v || "").trim().toLowerCase(); return v.includes("@") ? v : v.replace(/[^a-z0-9._-]/g, "") + "@" + STAFF_DOMAIN; };
+  // Sign-in usernames for logins that keep a real email (so "Forgot password" still works).
+  const ALIASES = { dave: "dave@techbydave.com" };
+  const toEmail = v => { v = String(v || "").trim().toLowerCase(); if (v.includes("@")) return v; const u = v.replace(/[^a-z0-9._-]/g, ""); return ALIASES[u] || u + "@" + STAFF_DOMAIN; };
   const isUsername = e => String(e || "").toLowerCase().endsWith("@" + STAFF_DOMAIN);
-  const display = e => (isUsername(e) ? e.split("@")[0] : e);
+  const aliasOf = e => Object.keys(ALIASES).find(k => ALIASES[k] === String(e || "").toLowerCase());
+  const display = e => (isUsername(e) ? e.split("@")[0] : aliasOf(e) || e);
 
   const S = { user: null, role: null, me: null, cats: [], items: [], settings: {}, msgs: [], range: 30, msgFilter: "all", charts: {} };
   const can = min => (RANK[S.role] || 0) >= RANK[min];
@@ -39,8 +42,8 @@
   $("#forgotBtn").addEventListener("click", async () => {
     const raw = $("#authForm [name=email]").value.trim();
     if (!raw) return note($("#authNote"), "Type your email first, then tap Forgot password.", false);
-    if (!raw.includes("@")) return note($("#authNote"), "Usernames can't reset by email. Ask the owner to set a new password for you in Team logins.", false);
-    const email = raw.toLowerCase();
+    const email = toEmail(raw);
+    if (isUsername(email)) return note($("#authNote"), "Usernames can't reset by email. Ask the owner to set a new password for you in Team logins.", false);
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
     note($("#authNote"), error ? error.message : "Password reset link sent. Check your email.", !error);
   });
@@ -408,10 +411,10 @@
     $("#teamTable").innerHTML = `<tr><th>Name</th><th>Email</th><th>Role</th><th>Access</th><th></th></tr>` + data.map(s => {
       const self = s.email.toLowerCase() === S.user.email.toLowerCase();
       const locked = protectedTitle(s.email);
-      if (locked) return `<tr data-email="${esc(s.email)}" class="locked"><td>${esc(s.name || "")}</td><td>${esc(display(s.email))}</td>
+      if (locked) return `<tr data-email="${esc(s.email)}" class="locked"><td>${esc(s.name || "")}</td><td>${esc(display(s.email))}${aliasOf(s.email) ? ` <span class="muted small">(username)</span>` : ""}</td>
         <td><span class="pill-role">${esc(locked)}</span></td><td><span class="muted small">Always on</span></td>
         <td class="acts-cell"><span class="muted small">🔒 ${self ? "You · " : ""}Can't be changed</span></td></tr>`;
-      return `<tr data-email="${esc(s.email)}"><td>${esc(s.name || "")}</td><td>${esc(display(s.email))}${isUsername(s.email) ? ` <span class="muted small">(username)</span>` : ""}</td>
+      return `<tr data-email="${esc(s.email)}"><td>${esc(s.name || "")}</td><td>${esc(display(s.email))}${isUsername(s.email) || aliasOf(s.email) ? ` <span class="muted small">(username)</span>` : ""}</td>
         <td><select data-role ${self ? "disabled" : ""}>${["staff", "manager", "owner"].map(r => `<option ${r === s.role ? "selected" : ""}>${r}</option>`).join("")}</select></td>
         <td><label class="tog"><input type="checkbox" data-active ${s.active ? "checked" : ""} ${self ? "disabled" : ""}><span></span></label></td>
         <td class="acts-cell"><button class="btn" data-pw>New password</button>${self ? ` <span class="muted small">You</span>` : ` <button class="btn danger" data-rm>Remove</button>`}</td></tr>`;
