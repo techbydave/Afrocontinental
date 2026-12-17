@@ -39,7 +39,27 @@
 
   function showAnnouncement(text) {
     const a = $("#announce"); a.textContent = text; a.hidden = false; document.body.classList.add("has-announce");
+    setBars();
   }
+
+  /* ---------- Top bars (WebCreator credit + announcement) ---------- */
+  // The fixed header sits under whichever bars are showing.
+  function setBars() {
+    const h = ["#wcBar", "#announce"].map(s => $(s)).filter(el => el && !el.hidden).reduce((n, el) => n + el.offsetHeight, 0);
+    document.documentElement.style.setProperty("--bars", h + "px");
+  }
+  (() => {
+    const bar = $("#wcBar"); if (!bar) return;
+    let hidden = false;
+    try { hidden = localStorage.getItem("afro-wc-bar") === "hidden"; } catch (e) {}
+    if (hidden) bar.hidden = true;
+    $("#wcClose")?.addEventListener("click", () => {
+      bar.hidden = true; setBars();
+      try { localStorage.setItem("afro-wc-bar", "hidden"); } catch (e) {}
+    });
+    setBars();
+    addEventListener("resize", setBars);
+  })();
 
   /* ---------- Render ---------- */
   const catName = id => state.cats.find(c => c.id === id)?.name || "";

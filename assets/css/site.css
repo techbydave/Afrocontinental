@@ -50,7 +50,19 @@ body.loaded .loader{opacity:0;visibility:hidden;transition:opacity .6s .1s, visi
 .nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 28px;transition:background .35s, padding .35s, transform .4s}
 .nav.scrolled{background:rgba(27,15,10,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 28px;box-shadow:0 1px 0 rgba(242,169,0,.18)}
 .nav.hide{transform:translateY(-110%)}
-body.has-announce .nav{top:38px} body.has-announce .nav.scrolled{top:0}
+.nav{top:var(--bars,0px)} .nav.scrolled{top:0}
+/* WebCreator credit banner */
+.wc-bar{position:relative;z-index:31;display:flex;align-items:center;justify-content:center;gap:8px;background:#0F0805;border-bottom:1px solid rgba(242,169,0,.22);font-size:.85rem;padding:7px 44px 7px 16px}
+.wc-bar[hidden]{display:none}
+.wc-bar a{display:flex;align-items:center;gap:12px;color:var(--cream);text-decoration:none;opacity:.92}
+.wc-bar b{color:var(--gold);font-weight:700}
+.wc-go{border:1px solid rgba(242,169,0,.55);color:var(--gold);border-radius:999px;padding:2px 11px;font-weight:700;font-size:.8rem;white-space:nowrap;transition:background .2s,color .2s}
+.wc-bar a:hover .wc-go,.wc-bar a:focus-visible .wc-go{background:var(--gold);color:var(--cocoa)}
+.wc-bar a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wc-short{display:none}
+.wc-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:1.25rem;line-height:1;cursor:pointer}
+.wc-x:hover,.wc-x:focus-visible{background:rgba(255,244,220,.1);color:var(--cream)}
+@media (max-width:640px){.wc-full{display:none}.wc-short{display:inline}.wc-bar{font-size:.8rem}}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:900;line-height:.95;font-size:1.02rem;letter-spacing:.01em}
 .nav-links{display:flex;gap:28px}
 .nav-links a{text-decoration:none;font-weight:500;opacity:.85;position:relative}
