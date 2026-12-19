@@ -1,7 +1,7 @@
 :root{
   --cocoa:#1B0F0A; --cocoa-2:#2A1810; --cocoa-3:#3A2318;
   --cream:#FFF4DC; --cream-2:#F6E7C8; --sand:#E9D3A8;
-  --gold:#F2A900; --gold-2:#FFC53D; --red:#C8102E; --green:#0B7A4B; --clay:#C4572A;
+  --gold:#F2A900; --gold-2:#FFC53D; --red:#C8102E; --green:#0B7A4B; --clay:#B24A20;
   --ink:#1B0F0A; --muted:#B9A386;
   --serif:"Fraunces", Georgia, serif; --sans:"DM Sans", system-ui, -apple-system, sans-serif;
   --r:22px; --wrap:1200px;
@@ -52,15 +52,15 @@ body.loaded .loader{opacity:0;visibility:hidden;transition:opacity .6s .1s, visi
 .nav.hide{transform:translateY(-110%)}
 .nav{top:var(--bars,0px)} .nav.scrolled{top:0}
 /* WebCreator credit banner */
-.wc-bar{position:relative;z-index:31;display:flex;align-items:center;justify-content:center;gap:8px;background:#0F0805;border-bottom:1px solid rgba(242,169,0,.22);font-size:.85rem;padding:7px 44px 7px 16px}
+.wc-bar{position:relative;z-index:31;display:flex;align-items:center;justify-content:center;gap:8px;background:#0F0805;border-bottom:1px solid rgba(242,169,0,.22);font-size:.85rem;padding:0 48px 0 16px}
 .wc-bar[hidden]{display:none}
-.wc-bar a{display:flex;align-items:center;gap:12px;color:var(--cream);text-decoration:none;opacity:.92}
+.wc-bar a{display:flex;align-items:center;min-height:44px;gap:12px;color:var(--cream);text-decoration:none;opacity:.92}
 .wc-bar b{color:var(--gold);font-weight:700}
 .wc-go{border:1px solid rgba(242,169,0,.55);color:var(--gold);border-radius:999px;padding:2px 11px;font-weight:700;font-size:.8rem;white-space:nowrap;transition:background .2s,color .2s}
 .wc-bar a:hover .wc-go,.wc-bar a:focus-visible .wc-go{background:var(--gold);color:var(--cocoa)}
 .wc-bar a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 .wc-short{display:none}
-.wc-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:1.25rem;line-height:1;cursor:pointer}
+.wc-x{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:1.25rem;line-height:1;cursor:pointer}
 .wc-x:hover,.wc-x:focus-visible{background:rgba(255,244,220,.1);color:var(--cream)}
 @media (max-width:640px){.wc-full{display:none}.wc-short{display:inline}.wc-bar{font-size:.8rem}}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:900;line-height:.95;font-size:1.02rem;letter-spacing:.01em}
@@ -139,7 +139,7 @@ body.loaded .loader{opacity:0;visibility:hidden;transition:opacity .6s .1s, visi
 .sig-card p{color:#6B5544;font-size:.95rem;min-height:3em}
 .sig-card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
 .price{font-family:var(--serif);font-weight:900;font-size:1.5rem;color:var(--clay)}
-.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:99px;background:#E8F5EC;color:var(--green);letter-spacing:.04em}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:99px;background:#E8F5EC;color:var(--green);letter-spacing:.04em}
 .badge.out{background:#FCE4E7;color:var(--red)}
 .num{position:absolute;top:14px;left:16px;font-family:var(--serif);font-weight:900;font-size:3rem;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.5);line-height:1}
 
@@ -229,8 +229,8 @@ body.loaded .loader{opacity:0;visibility:hidden;transition:opacity .6s .1s, visi
 .foot-grid{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;padding-top:50px;padding-bottom:30px}
 .foot-brand{font-size:1.4rem}
 .foot-tag{color:var(--muted)}
-.foot-links{display:flex;gap:20px;flex-wrap:wrap}
-.foot-links a{text-decoration:none;opacity:.8} .foot-links a:hover{opacity:1;color:var(--gold)}
+.foot-links{display:flex;gap:4px 20px;flex-wrap:wrap}
+.foot-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;opacity:.8} .foot-links a:hover{opacity:1;color:var(--gold)}
 .copy{color:var(--muted);font-size:.85rem;border-top:1px solid rgba(255,244,220,.08);padding-top:20px}
 
 /* Modal */
@@ -308,3 +308,6 @@ body.loaded .loader{opacity:0;visibility:hidden;transition:opacity .6s .1s, visi
 .call-btn{width:100%;font-size:1.35rem;padding:20px 24px;margin:6px 0 2px}
 .call-btn b{font-family:var(--serif);font-weight:900;letter-spacing:.01em}
 .call-card .call-note{font-size:.88rem;color:#7A6452}
+
+/* Bigger tap area for the scroll cue without changing how it looks */
+.scroll-cue{--hit:10px}.scroll-cue>i.hit{position:absolute;inset:calc(-1*var(--hit))}

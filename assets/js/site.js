@@ -123,7 +123,7 @@
     if (feat.length < 4) feat = feat.concat(state.items.filter(i => i.image_url && !i.featured)).slice(0, 8);
     $("#sigCards").innerHTML = feat.map((it, n) => `
       <article class="sig-card" data-id="${esc(it.id)}" tabindex="0">
-        <div class="ph">${it.image_url ? `<img src="${esc(it.image_url)}" alt="${esc(it.name)}" loading="lazy">` : ""}<span class="num">${String(n + 1).padStart(2, "0")}</span></div>
+        <div class="ph">${it.image_url ? `<img src="${esc(it.image_url)}" alt="${esc(it.name)}" loading="lazy">` : ""}<span class="num" aria-hidden="true">${String(n + 1).padStart(2, "0")}</span></div>
         <div class="body">
           <h3>${esc(it.name)}</h3>
           <p>${esc(it.description || "")}</p>
