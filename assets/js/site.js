@@ -42,7 +42,7 @@
     setBars();
   }
 
-  /* ---------- Top bars (WebCreator credit + announcement) ---------- */
+  /* ---------- Top bars (Brass Awning credit + announcement) ---------- */
   // The fixed header sits under whichever bars are showing.
   function setBars() {
     const h = ["#wcBar", "#announce"].map(s => $(s)).filter(el => el && !el.hidden).reduce((n, el) => n + el.offsetHeight, 0);

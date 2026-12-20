@@ -2,7 +2,7 @@
 
 Authentic Ghanaian & West African restaurant · 849 Albion Rd, Etobicoke · 416-519-6740
 
-Built by **WebCreator by TechByDave**.
+Built by **Brass Awning** (brassawning.com).
 
 ## What's here
 
