@@ -11,7 +11,7 @@ Built by **Brass Awning** (brassawning.com).
 | `index.html` | Public website: animated hero, scrolling story, pinned "Most loved" gallery, live menu with sold-out badges, reviews, party-tray quote form, hours (open/closed now), map, downloads |
 | `dashboard/` | Staff dashboard (login required) |
 | `menu/print.html` | Printable menu that always shows today's prices |
-| `downloads/` | Menu PDF, promo flyer PDF, business cards PDF (10 per sheet) |
+| `downloads/` | Menu PDF, booklet menu PDF, business cards PDF (10 per sheet) |
 | `assets/js/config.js` | Supabase URL + publishable key |
 | `assets/js/menu-fallback.js` | Offline copy of the menu, used only if the database can't be reached |
 
@@ -20,7 +20,7 @@ Built by **Brass Awning** (brassawning.com).
 - **Menu & prices** — edit names, descriptions and prices (auto-saves), flip dishes to *Sold out*, upload food photos (auto-compressed), feature dishes on the homepage, hide or add dishes. Changes appear on the website instantly.
 - **Overview** — website visits (today / 7 / 30 / 90 days), unique visitors, devices, where visitors came from, sold-out list.
 - **Messages** — party-tray quote requests and contact messages from the website, with reply-by-email / call buttons.
-- **Flyers & cards** — download the PDFs, make a personal business card sheet for any team member, and a quick flyer that pulls live prices.
+- **Menus & cards** — download the PDFs and make a personal business card sheet for any team member.
 - **Business email** — step-by-step professional email setup (custom domain + Zoho Mail free plan) and an "Open inbox" shortcut.
 - **Hours & info** — phone, address, social links, opening hours, and a banner at the top of the website.
 - **Team logins** (owner only) — add people by email with a role:

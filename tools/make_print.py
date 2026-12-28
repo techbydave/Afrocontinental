@@ -94,38 +94,6 @@ h1 em{{font-style:italic;font-weight:500;color:#C4572A}}
 <div class="k b"></div></div>
 </body></html>"""
 
-# ---------- FLYER ----------
-P = {i["name"]: i["price"] for i in MENU["items"] if not i.get("hidden")}
-sig = [("Waakye & chicken", P["Waakye with chicken"]), ("Jollof & chicken", P["Jollof with chicken"]), ("Fufu & light soup", P["Fufu with light soup"]), ("Banku & okro stew", P["Banku with okro stew"]), ("Kelewele", P["Kelewele"]), ("Fried yam & chicken", P["Fried yam with baked chicken"])]
-sig_html = "".join(f'<div class="d"><span>0{i+1}</span><b>{e(n)}</b><em>{price(p)}</em></div>' for i, (n, p) in enumerate(sig))
-flyer_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
-.fl{{width:8.5in;height:11in;background:#1B0F0A;color:#FFF8EA;position:relative;overflow:hidden;padding:.6in .6in .5in}}
-.k{{position:absolute;left:0;right:0;height:.22in;background:{KENTE_IMG} 0 0/100% 100% no-repeat}} .k.t{{top:0}} .k.b{{bottom:0}}
-.top{{display:flex;align-items:center;gap:14px;position:relative}} .top img{{width:70px}}
-.top b{{font-family:F;font-weight:900;font-size:22px;line-height:.95;color:#F2A900}}
-h1{{font-family:F;font-weight:900;font-size:104px;line-height:.86;letter-spacing:-.04em;margin:.45in 0 .2in;position:relative}}
-h1 em{{font-style:italic;font-weight:500;color:#F2A900}}
-.sub{{font-size:19px;max-width:5.6in;opacity:.9;position:relative}}
-.rating{{display:inline-flex;gap:10px;align-items:center;margin-top:16px;background:rgba(255,248,234,.08);padding:8px 16px;border-radius:99px;font-size:14px}}
-.rating b{{font-family:F;font-size:22px;color:#F2A900}}
-.dishes{{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:.4in}}
-.d{{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid rgba(255,248,234,.18);padding:10px 0}}
-.d span{{font-family:F;font-weight:900;color:#C4572A;font-size:16px}} .d b{{font-family:F;font-size:21px;flex:1}} .d em{{font-style:normal;font-weight:700;color:#F2A900;font-size:18px}}
-.band{{margin-top:.35in;background:#F2A900;color:#1B0F0A;border-radius:18px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center}}
-.band b{{font-family:F;font-weight:900;font-size:27px;line-height:1.05}} .band span{{font-size:13px;font-weight:700}}
-.bot{{position:absolute;left:.6in;right:.6in;bottom:.5in;display:flex;justify-content:space-between;align-items:flex-end}}
-.bot .ph{{font-family:F;font-weight:900;font-size:44px;color:#F2A900;line-height:1}} .bot p{{font-size:14px;margin-top:6px}}
-.qr{{text-align:center;font-size:11px;font-weight:700}} .qr img{{width:1.25in;background:#fff;padding:6px;border-radius:10px;margin-bottom:5px}}
-</style></head><body><div class="fl"><div class="k t"></div>
-<div class="top"><img src="logo-mark.svg"><b>AFRO<br>CONTINENTAL</b></div>
-<h1>A taste<br>of <em>home.</em></h1>
-<p class="sub">Authentic Ghanaian &amp; West African food, cooked fresh every day on Albion Road.</p>
-<div class="rating"><b>4.7★</b> from 4,000+ ratings on Uber Eats</div>
-<div class="dishes">{sig_html}</div>
-<div class="band"><div><b>Party trays &amp; catering</b><br><span>Birthdays · church events · office lunches · order 48 hrs ahead</span></div><b>from {price(min(i["price"] for i in MENU["items"] if i["category_id"] == next(c["id"] for c in CATS if c["name"] == "Party Trays") and not i.get("hidden"))).replace(".00", "")}</b></div>
-<div class="bot"><div><div class="ph">{PHONE}</div><p>{ADDR}<br>Tue–Sat 11 AM – 9 PM · Sun 12 – 8 PM · Mon closed</p></div><div class="qr"><img src="qr.svg"><br>Scan for the menu</div></div>
-<div class="k b"></div></div></body></html>"""
-
 # ---------- BUSINESS CARDS (10-up, fronts then backs) ----------
 front = f"""<div class="c f"><div class="row"><img src="logo-mark.svg"><div class="nm">AFRO<br>CONTINENTAL</div></div>
 <div><div class="t">Taste of home.</div><div class="l">{ADDR}<br>☎ {PHONE}<br>{SITE}</div></div><div class="kk"></div></div>"""
@@ -142,14 +110,14 @@ cards_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 .bw b{{font-family:F;font-weight:900;font-size:16px;display:block}} .bw span{{display:block;font-size:9.5px;color:#7A6452;margin-top:4px}} .bw .o{{color:#C4572A;font-weight:700}}
 </style></head><body><div class="sheet">{front*10}</div><div class="sheet">{back*10}</div></body></html>"""
 
-for name, doc in [("menu", menu_html), ("flyer", flyer_html), ("cards", cards_html)]:
+for name, doc in [("menu", menu_html), ("cards", cards_html)]:
     open(D + name + ".html", "w").write(doc)
 
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome")
         pg = await b.new_page()
-        for src, dst in [("menu", "afro-continental-menu.pdf"), ("flyer", "afro-continental-flyer.pdf"), ("cards", "afro-continental-business-cards.pdf")]:
+        for src, dst in [("menu", "afro-continental-menu.pdf"), ("cards", "afro-continental-business-cards.pdf")]:
             await pg.goto("file://" + D + src + ".html"); await pg.wait_for_timeout(400)
             await pg.pdf(path=OUT + dst, format="Letter", print_background=True, margin={"top": "0", "bottom": "0", "left": "0", "right": "0"})
             await pg.set_viewport_size({"width": 816, "height": 1056})

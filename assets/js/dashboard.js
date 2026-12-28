@@ -82,7 +82,7 @@
   }
 
   /* ---------- Navigation ---------- */
-  const TITLES = { overview: "Overview", menu: "Menu & prices", messages: "Messages", downloads: "Flyers & business cards", settings: "Hours & info", team: "Team logins" };
+  const TITLES = { overview: "Overview", menu: "Menu & prices", messages: "Messages", downloads: "Menus & business cards", settings: "Hours & info", team: "Team logins" };
   function go(v) {
     $$(".view").forEach(s => (s.hidden = s.id !== "v-" + v));
     $$(".side nav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
@@ -455,7 +455,7 @@
     } catch (err) { note($("#teamNote"), err.message, false); }
   });
 
-  /* ---------- Business cards & flyers ---------- */
+  /* ---------- Business cards ---------- */
   const LOGO = new URL("../assets/img/logo-mark.svg", location.href).href;
   const KENTE = "repeating-linear-gradient(90deg,#F2A900 0 14px,#1B0F0A 14px 16px,#C8102E 16px 22px,#1B0F0A 22px 24px,#0B7A4B 24px 32px,#1B0F0A 32px 34px)";
   function cardFront(d) {
@@ -483,22 +483,7 @@
        .c{position:relative;overflow:hidden;outline:1px dashed #ccc}.c.f{background:#1B0F0A;color:#FFF8EA;padding:.2in .22in;display:flex;flex-direction:column;justify-content:space-between}.c.b{background:#FFF8EA;display:grid;place-items:center;text-align:center}
        @media print{.c{outline:none}}`);
   });
-  $("#flPrint").addEventListener("click", () => {
-    const f = Object.fromEntries(new FormData($("#flForm")));
-    const info = S.settings.info || {};
-    const feat = S.items.filter(i => i.featured && !i.hidden).slice(0, 6);
-    const items = feat.map(i => `<div class="it">${i.image_url ? `<img src="${esc(i.image_url)}">` : ""}<b>${esc(i.name)}</b><span>${money(i.price)}</span></div>`).join("");
-    printDoc("Afro Continental flyer", `<div class="fl"><div class="k"></div><header><img src="${LOGO}"><div><small>AFRO CONTINENTAL</small><h1>${esc(f.h)}</h1><p>${esc(f.s)}</p></div></header>
-      <div class="grid">${items}</div><div class="badge">${esc(f.o)}</div>
-      <footer><div><b>${esc(info.address || "")}</b><br>Order pickup or delivery on Uber Eats</div><div class="ph">${esc(info.phone || "")}</div></footer><div class="k"></div></div>`,
-      `.fl{width:8.5in;height:11in;background:#1B0F0A;color:#FFF8EA;display:flex;flex-direction:column}.k{height:.22in;background:${KENTE}}
-       header{display:flex;gap:.3in;align-items:center;padding:.45in .55in .25in}header img{width:1.3in;height:1.3in}header small{letter-spacing:.3em;color:#F2A900;font-weight:700}
-       h1{font-family:Fraunces,serif;font-weight:900;font-size:58px;line-height:.95;margin:4px 0 8px}header p{font-size:16px;opacity:.85}
-       .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.18in;padding:.1in .55in;flex:1;align-content:start}
-       .it{background:#2A1810;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.it img{width:100%;height:1.45in;object-fit:cover}.it b{font-family:Fraunces,serif;font-size:15px;padding:8px 10px 0;line-height:1.1}.it span{padding:2px 10px 10px;color:#F2A900;font-weight:700}
-       .badge{margin:.2in .55in;background:#F2A900;color:#1B0F0A;font-family:Fraunces,serif;font-weight:900;font-size:22px;text-align:center;padding:.16in;border-radius:14px}
-       footer{display:flex;justify-content:space-between;align-items:center;padding:.15in .55in .35in;font-size:14px}.ph{font-family:Fraunces,serif;font-weight:900;font-size:34px;color:#F2A900}`);
-  });
+
 
   /* ---------- Start ---------- */
   sb.auth.getSession().then(({ data }) => boot(data.session));
