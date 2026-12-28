@@ -3,7 +3,9 @@ from playwright.async_api import async_playwright
 
 D = "/home/claude/work/print/"
 OUT = "/home/claude/afrocontinental/downloads/"
-menu = json.load(open("/home/claude/work/menu.json"))
+import os, re
+_fb = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "js", "menu-fallback.js")).read()
+MENU = json.loads(_fb[_fb.index("{"):_fb.rindex("}") + 1])
 e = html.escape
 import urllib.parse as _up
 def kente_uri(w=816, h=20):
@@ -34,12 +36,22 @@ KENTE = "repeating-linear-gradient(90deg,#F2A900 0 26px,#1B0F0A 26px 30px,#C8102
 price = lambda p: f"${p:.2f}"
 
 # ---------- MENU (2 pages) ----------
-def cat_html(name, items):
-    rows = "".join(f'<div class="it"><div><b>{e(n)}</b><span>{e(d)}</span></div><i></i><em>{price(p)}</em></div>' for n, p, d, *_ in items)
-    return f'<section class="cat"><h2>{e(name)}</h2>{rows}</section>'
-cats = list(menu.items())
-p1 = [c for c in cats if c[0] in ("Rice Dishes", "Traditional Dishes", "Fried Dishes", "Party-Sized Dishes")]
-p2 = [c for c in cats if c[0] in ("Sides", "Add-Ons", "Beverages")]
+CATS = sorted(MENU["categories"], key=lambda c: c["sort"])
+def items(c): return sorted([i for i in MENU["items"] if i["category_id"] == c["id"] and not i.get("hidden")], key=lambda i: i["sort"])
+def short(c, name, n):
+    pre = {re.split(r"(?i) with ", i["name"], maxsplit=1)[0].lower() for i in items(c)}
+    m = re.match(r"(?i)^.+? with (.+)$", name)
+    return (m.group(1)[0].upper() + m.group(1)[1:]) if (m and n > 1 and len(pre) == 1) else name
+TITLES = {"White Rice with Tomato Stew": "Rice & tomato stew", "White Rice with Spinach Stew": "Rice & spinach stew", "White Rice and Soup": "Rice & soup", "Plantain and Beans": "Plantain & beans", "Rice Ball": "Rice ball (emutuo)"}
+def cat_html(c, descs=False):
+    its = items(c)
+    if not its: return ""
+    shared = its[0]["description"] if len({i["description"] for i in its}) == 1 and len(its) > 1 else ""
+    rows = "".join(f'<div class="it"><div><b>{e(short(c, i["name"], len(its)))}</b>' + (f'<span>{e(i["description"])}</span>' if descs and not shared and i["description"] else "") + f'</div><i></i><em>{price(i["price"])}</em></div>' for i in its)
+    return f'<section class="cat"><h2>{e(TITLES.get(c["name"], c["name"]))}</h2>' + (f'<p class="cd">{e(shared)}</p>' if shared else "") + rows + "</section>"
+REST = ("Traditional Dishes", "Fried Dishes", "Rice Dishes", "Sides", "Add-Ons", "Party Trays", "Beverages")
+p1 = [c for c in CATS if c["name"] not in REST]
+p2 = [c for c in CATS if c["name"] in REST]
 menu_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 .page{{width:8.5in;height:11in;background:#FFF8EA;position:relative;overflow:hidden;page-break-after:always;padding:.55in .6in .5in}}
 .k{{position:absolute;left:0;right:0;height:.16in;background:{KENTE_IMG} 0 0/100% 100% no-repeat}} .k.t{{top:0}} .k.b{{bottom:0}}
@@ -50,8 +62,9 @@ h1 em{{font-style:italic;font-weight:500;color:#C4572A}}
 .info{{display:flex;justify-content:space-between;border-top:2px solid #1B0F0A;border-bottom:2px solid #1B0F0A;padding:7px 0;margin:14px 0 18px;font-size:12px;font-weight:700}}
 .cols{{columns:2;column-gap:.4in}}
 .cat{{break-inside:avoid;margin-bottom:26px}}
-.page1 .it b{{font-size:14.5px}} .page1 .it span{{font-size:11px}} .page1 .it{{margin-bottom:8px}} .page1 .cat h2{{font-size:21px;margin-bottom:9px}} .page1 .it em{{font-size:15px}} .page1 .cat{{margin-bottom:18px}}
-.page2 .it b{{font-size:14px}} .page2 .it{{margin-bottom:9px}}
+.page1 .cols{{columns:3;column-gap:.3in}} .page1 .it b{{font-size:12.4px}} .page1 .it{{margin-bottom:4.6px}} .page1 .cat h2{{font-size:16px;margin-bottom:3px}} .page1 .it em{{font-size:12.5px}} .page1 .cat{{margin-bottom:12px}}
+.cd{{font-size:9.6px;color:#7A6452;font-style:italic;line-height:1.3;margin-bottom:5px}}
+.page2 .it b{{font-size:12px}} .page2 .it{{margin-bottom:5px}} .page2 .it em{{font-size:12.5px}} .page2 .cat h2{{font-size:16px}} .page2 .cat{{margin-bottom:14px}}
 .cat h2{{font-family:F;font-weight:900;font-size:20px;color:#C4572A;text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px;display:flex;gap:8px;align-items:center}}
 .cat h2::after{{content:"";flex:1;border-top:2px dashed #C4572A}}
 .it{{display:flex;align-items:baseline;gap:6px;margin-bottom:7px;break-inside:avoid}}
@@ -68,21 +81,22 @@ h1 em{{font-style:italic;font-weight:500;color:#C4572A}}
 </style></head><body>
 <div class="page page1"><div class="k t"></div>
  <header><img src="logo-mark.svg"><div><h1>Afro Continental</h1><p class="tag">Authentic Ghanaian &amp; West African kitchen</p></div></header>
- <div class="info"><span>{ADDR}</span><span>{PHONE}</span><span>Tue–Sat 11 AM – 9 PM · Sun 12 – 8 PM · Mon closed</span></div>
- <div class="cols">{''.join(cat_html(n,i) for n,i in p1)}</div>
+ <div class="info"><span>{ADDR}</span><span>{PHONE}</span><span>Tue–Thu 11–9 · Fri 12–9 · Sat 11–9 · Sun 12–8 · Mon closed</span></div>
+ <div class="cols">{''.join(cat_html(c) for c in p1)}</div>
  <div class="foot"><span>Prices in CAD, taxes extra. Prices may change; see the live menu online.</span><span>1 / 2</span></div>
 <div class="k b"></div></div>
 <div class="page page2"><div class="k t"></div>
- <header><img src="logo-mark.svg"><div><h1>Sides, <em>add-ons</em> &amp; drinks</h1></div></header>
+ <header><img src="logo-mark.svg"><div><h1>Specials, <em>sides</em> &amp; drinks</h1></div></header>
  <div class="info"><span>Make it a feast</span><span>{PHONE}</span><span>Order pickup or delivery on Uber Eats</span></div>
- <div class="cols">{''.join(cat_html(n,i) for n,i in p2)}</div>
+ <div class="cols">{''.join(cat_html(c) for c in p2)}</div>
   <div class="cta"><img src="qr.svg"><div><b>Menu, options &amp; party trays</b>Scan to see every dish with its options, and to request a party tray.</div></div>
  <div class="foot"><span>{SITE}</span><span>2 / 2</span></div>
 <div class="k b"></div></div>
 </body></html>"""
 
 # ---------- FLYER ----------
-sig = [("Waakye & coleslaw", 18), ("Jollof Rice & coleslaw", 17), ("Fufu & soup", 18), ("Banku & okra stew", 18), ("Kelewele", 7), ("Fried Yam & Shito", 18)]
+P = {i["name"]: i["price"] for i in MENU["items"] if not i.get("hidden")}
+sig = [("Waakye & chicken", P["Waakye with chicken"]), ("Jollof & chicken", P["Jollof with chicken"]), ("Fufu & light soup", P["Fufu with light soup"]), ("Banku & okro stew", P["Banku with okro stew"]), ("Kelewele", P["Kelewele"]), ("Fried yam & chicken", P["Fried yam with baked chicken"])]
 sig_html = "".join(f'<div class="d"><span>0{i+1}</span><b>{e(n)}</b><em>{price(p)}</em></div>' for i, (n, p) in enumerate(sig))
 flyer_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 .fl{{width:8.5in;height:11in;background:#1B0F0A;color:#FFF8EA;position:relative;overflow:hidden;padding:.6in .6in .5in}}
@@ -108,7 +122,7 @@ h1 em{{font-style:italic;font-weight:500;color:#F2A900}}
 <p class="sub">Authentic Ghanaian &amp; West African food, cooked fresh every day on Albion Road.</p>
 <div class="rating"><b>4.7★</b> from 4,000+ ratings on Uber Eats</div>
 <div class="dishes">{sig_html}</div>
-<div class="band"><div><b>Party trays &amp; catering</b><br><span>Birthdays · church events · office lunches · order 48 hrs ahead</span></div><b>from $80</b></div>
+<div class="band"><div><b>Party trays &amp; catering</b><br><span>Birthdays · church events · office lunches · order 48 hrs ahead</span></div><b>from {price(min(i["price"] for i in MENU["items"] if i["category_id"] == next(c["id"] for c in CATS if c["name"] == "Party Trays") and not i.get("hidden"))).replace(".00", "")}</b></div>
 <div class="bot"><div><div class="ph">{PHONE}</div><p>{ADDR}<br>Tue–Sat 11 AM – 9 PM · Sun 12 – 8 PM · Mon closed</p></div><div class="qr"><img src="qr.svg"><br>Scan for the menu</div></div>
 <div class="k b"></div></div></body></html>"""
 
