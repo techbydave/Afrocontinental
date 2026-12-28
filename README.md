@@ -11,7 +11,7 @@ Built by **Brass Awning** (brassawning.com).
 | `index.html` | Public website: animated hero, scrolling story, pinned "Most loved" gallery, live menu with sold-out badges, reviews, party-tray quote form, hours (open/closed now), map, downloads |
 | `dashboard/` | Staff dashboard (login required) |
 | `menu/print.html` | Printable menu that always shows today's prices |
-| `downloads/` | Menu PDF, booklet menu PDF, business cards PDF (10 per sheet) |
+| `downloads/` | Menu booklet PDF, business cards PDF (10 per sheet) |
 | `assets/js/config.js` | Supabase URL + publishable key |
 | `assets/js/menu-fallback.js` | Offline copy of the menu, used only if the database can't be reached |
 

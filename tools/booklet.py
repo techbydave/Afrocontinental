@@ -34,43 +34,30 @@ SOUPS_B = ["Palm Nut (assorted)", "Light / Pepper (assorted)", "Okra", "Chicken"
 YAM_MEAT = ["Banga Mary Fish", "Baked Chicken", ("Fried Chicken", 1), ("Choffi", 2), ("Fried Tilapia", 7), ("Red Snapper", 8), ("Grilled Tilapia", 8), ("Grilled Red Snapper", 9)]
 EGG_PLANT = [("Boiled Egg", 1), ("Plantain", 2)]
 
-import json, re, os
+import json, os
 _fb = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "js", "menu-fallback.js")).read()
 MENU = json.loads(_fb[_fb.index("{"):_fb.rindex("}") + 1])
 CAT = {c["name"]: c["id"] for c in MENU["categories"]}
 def items(cat): return sorted([i for i in MENU["items"] if i["category_id"] == CAT[cat] and not i.get("hidden")], key=lambda i: i["sort"])
-def short(cat, name):
-    m = re.match(r"(?i)^.+? with (.+)$", name)
-    if m and len(items(cat)) > 1: return m.group(1)[0].upper() + m.group(1)[1:]
-    return name
-def sec(cat, title=None, note=None):
-    its = items(cat)
-    d = note if note is not None else its[0]["description"] if len({i["description"] for i in its}) == 1 else ""
-    return f'<div class="sec"><h2>{e(title or cat)}</h2>' + (f'<div class="ds">{e(d)}</div>' if d else "") + "".join(simple(short(cat, i["name"]), i["price"]) for i in its) + "</div>"
-def price_of(name): return next(i["price"] for i in MENU["items"] if i["name"] == name and not i.get("hidden"))
-
-rice = sec("Jollof") + sec("Fried Rice") + sec("Waakye")
-white = sec("White Rice with Tomato Stew", "Rice & tomato stew") + sec("White Rice with Spinach Stew", "Rice & spinach stew") + sec("White Rice and Soup", "Rice & soup")
-swallow = sec("Fufu") + sec("Banku") + sec("Konkonte") + sec("Rice Ball", "Rice ball (emutuo)")
-yam = sec("Plantain and Beans", "Plantain & beans") + sec("Cooked Yam") + sec("Fried Yam") + sec("Diehuo")
-trad = "".join([
-  dish("Fante Fante", p(price_of("Fante Fante")), "Fresh fish stew made with palm oil.",
-       grp("Choose", "required", ["Kenkey w/ Tilapia", "Banku w/ Tilapia", ("Kenkey w/ Red Snapper", 2), ("Banku w/ Red Snapper", 2)])),
-  dish("Attiekke", p(price_of("Attiekke")), "Fermented, grated cassava steamed light and fluffy, with fresh vegetables.",
-       grp("Choose your protein", "required", ["Banga Mary Fish", ("Red Snapper, Peppers & Shito", 2), ("Fried Tilapia", 10.99), ("Grilled Tilapia, Peppers & Shito", 10.99), ("Grilled Red Snapper", 10.99)]) +
-       grp("Add-on", "optional", [("Fried Egg", 2)])),
-  dish("Half Yam Half Plantain with Pepper & Shito", p(price_of("Half Yam Half Plantain with Pepper/Shito")), "",
-       grp("Choose your meat", "required · pick 1", YAM_MEAT)),
-  dish("Kelewele & Gizzard", p(price_of("Kelewele and gizzard")), "Spiced fried plantain served with gizzard."),
-  dish("Indomie (Sausage)", p(price_of("Indomie (sausage)")), "Indomie noodles stir-fried with sliced sausage."),
-])
-sides = "".join(simple(i["name"], i["price"]) for i in items("Sides"))
-addons = "".join(simple(i["name"], i["price"]) for i in items("Add-Ons"))
-trays = "".join(f'<div class="row">{e(i["name"])}<span>{p(i["price"])}</span></div>' for i in items("Party Trays"))
-DR = {"Canned Pop": grp("Choose", "pick 1", ["Pepsi", "Coke", "7 UP", "Sprite", "Orange Crush", "Cream Soda", "Ginger Ale", ("Fanta Pineapple", 1), ("Orange Fanta", 1), ("Fuze Iced Tea", .5), ("Dole Pineapple Passion Mango", .5), ("Dole Strawberry Kiwi", .5)]),
-      "Tropical Delight Bottle Juices": grp("Choose a flavour", "pick 1", ["Apple", "Guava", "Mango", "Mango Carrot", "Mango Passion", "Pineapple Ginger", "Strawberry Kiwi", "Strawberry Banana", "Guava Pineapple", "Cranberry", "Fruit Punch", "Orange", "Lemonade"])}
-drinks_simple = "".join(simple(i["name"], i["price"]) for i in items("Beverages") if i["name"] not in DR)
-drinks_groups = "".join(dish(i["name"], p(i["price"]), "", DR[i["name"]]) for i in items("Beverages") if i["name"] in DR)
+def rule(g):
+    if g.get("required"): return "required · pick 1" if g.get("max", 1) == 1 else f"required · up to {g['max']}"
+    return "optional" if g.get("max", 1) == 1 else f"up to {g['max']}"
+def groups(it): return "".join(grp(g["name"], rule(g), [c["name"] if not c.get("price") else (c["name"], c["price"]) for c in g["choices"] if c.get("available", True)]) for g in it.get("options") or [])
+def full(it): return dish(it["name"], p(it["price"]), it.get("description") or "", groups(it))
+def row(it):
+    opts = it.get("options") or []
+    note = " · ".join(c["name"] + (f" +{p(c['price'])}" if c.get("price") else "") for g in opts for c in g["choices"])
+    return simple(it["name"], it["price"], note if len(note) < 60 else "")
+mains = items("Main Dishes")
+SPLIT = next(k for k, i in enumerate(mains) if i["name"] == "Konkonte")
+mainsA = "".join(full(i) for i in mains[:SPLIT])
+mainsB = [full(i) for i in mains[SPLIT:]]
+half = (len(mainsB) + 1) // 2
+sides = "".join(row(i) for i in items("Sides"))
+addons = "".join(row(i) for i in items("Add-Ons"))
+trays = "".join(f'<div class="row">{e(i["name"])}<span>Small {p(i["price"])} · Large {p(i["price"] + i["options"][0]["choices"][1]["price"])}</span></div>' for i in items("Party Trays"))
+drinks = "".join(full(i) if i.get("options") else simple(i["name"], i["price"]) for i in items("Beverages"))
+HOURS_SHORT = "Tue–Sat 11 AM–9 PM · Sun 12–8 PM · Mon closed"
 
 KENTE = "repeating-linear-gradient(90deg,#F2A900 0 26px,#1B0F0A 26px 30px,#C8102E 30px 42px,#1B0F0A 42px 46px,#0B7A4B 46px 62px,#1B0F0A 62px 66px)"
 CSS = f"""
@@ -140,6 +127,9 @@ h2::after{{content:"";flex:1;border-top:2px dashed #C4572A}}
 .back .ph{{font-family:F;font-weight:900;font-size:24px;color:#C4572A}}
 .back p{{font-size:11px;line-height:1.55}}
 
+.mains{{columns:2;column-gap:.3in}} .mains .d{{break-inside:avoid}}
+.p2 .dn .n,.p3 .dn .n{{font-size:16px}} .p2 .pr,.p3 .pr{{font-size:16px}} .p2 .ds,.p3 .ds{{font-size:11px}} .p2 .g,.p3 .g{{font-size:10.6px;line-height:1.45}} .p2 .g b,.p3 .g b{{font-size:9.2px}} .p2 .d,.p3 .d{{margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid #E8D9BE}}
+.p4 .tray .row{{display:block}} .p4 .tray .row span{{display:block;font-size:11px}}
 .sec{{margin-bottom:14px;break-inside:avoid}} .sec .ds{{margin:-3px 0 6px}}
 .p2 .s,.p3 .s{{font-size:14.5px;margin-bottom:8px}} .p2 .s .pr,.p3 .s .pr{{font-size:15px}} .p2 h2,.p3 h2{{font-size:20px}} .p2 .ds,.p3 .ds{{font-size:11.5px}}
 .p4 .cols3{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 .22in}}
@@ -164,30 +154,29 @@ HTML = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style>
   <div class="orn"><i></i></div>
   <div class="info">
     <div><b>Visit</b>849 Albion Rd<br>Etobicoke, ON M9V 1H2<br><span class="ph">416-519-6740</span><br>afrocontinental.online</div>
-    <div><b>Hours</b>Tue – Thu · 11 AM – 9 PM<br>Fri · 12 – 9 PM<br>Sat · 11 AM – 9 PM<br>Sun · 12 – 8 PM<br>Mon · Closed</div>
+    <div><b>Hours</b>Tue – Sat · 11 AM – 9 PM<br>Sun · 12 – 8 PM<br>Mon · Closed</div>
   </div>
 <div class="k b"></div></section>
 
 <section class="pg p2"><div class="k t"></div>
-  <div class="head"><h1>Rice <em>dishes</em></h1><span>Prices in CAD</span></div>
-  <div class="cols"><div>{rice}</div><div>{white}</div></div>
+  <div class="head"><h1>Main <em>dishes</em></h1><span>Prices in CAD</span></div>
+  <div class="mains">{mainsA}</div>
   <div class="foot"><span>Afro Continental · 416-519-6740</span><span>2</span></div>
 <div class="k b thin"></div></section>
 
 <section class="pg p3"><div class="k t"></div>
-  <div class="head"><h1>Fufu, banku <em>&amp;</em> yam</h1><span>Prices in CAD</span></div>
-  <div class="cols"><div>{swallow}</div><div>{yam}</div></div>
+  <div class="head"><h1>Main dishes <em>continued</em></h1><span>Prices in CAD</span></div>
+  <div class="cols"><div>{"".join(mainsB[:half])}</div><div>{"".join(mainsB[half:])}</div></div>
   <div class="foot"><span>Afro Continental · 416-519-6740</span><span>3</span></div>
 <div class="k b thin"></div></section>
 
 <section class="pg p4"><div class="k t"></div>
-  <div class="head"><h1>Specials, sides <em>&amp;</em> drinks</h1><span>Prices in CAD</span></div>
+  <div class="head"><h1>Sides, add-ons <em>&amp;</em> drinks</h1><span>Prices in CAD</span></div>
   <div class="cols3">
-    <div><h2>Traditional &amp; fried</h2>{trad}<h2 style="margin-top:6px">Add-ons</h2>{addons}</div>
     <div><h2>Sides</h2>{sides}</div>
+    <div><h2>Add-ons</h2>{addons}<h2 style="margin-top:8px">Drinks</h2>{drinks}</div>
     <div><div class="tray"><h2>Party trays</h2>{trays}<p>Order 48 hours ahead: 416-519-6740 or afrocontinental.online.</p></div>
-      <h2>Drinks</h2>{drinks_simple}{drinks_groups}
-      <div class="back"><img src="qr.svg"><div><div class="ph">416-519-6740</div><p><b>849 Albion Rd, Etobicoke</b><br>Tue–Thu 11–9 · Fri 12–9 · Sat 11–9 · Sun 12–8 · Mon closed<br>Pickup or delivery on Uber Eats</p></div></div></div>
+      <div class="back"><img src="qr.svg"><div><div class="ph">416-519-6740</div><p><b>849 Albion Rd, Etobicoke</b><br>{HOURS_SHORT}<br>Pickup or delivery on Uber Eats</p></div></div></div>
   </div>
   <div class="foot"><span>Prices in CAD, taxes extra. Menu prices subject to change without notice.</span><span>4</span></div>
 <div class="k b"></div></section>
@@ -200,7 +189,7 @@ async def main():
         pg = await b.new_page(viewport={"width": 816, "height": 1056})
         await pg.goto("file://" + D + "booklet.html"); await pg.wait_for_timeout(500)
         # overflow check per page
-        ov = await pg.evaluate("""[...document.querySelectorAll('.pg')].map((s,i)=>{const r=s.getBoundingClientRect(); const f=s.querySelector('.foot,.info'); let maxB=0; s.querySelectorAll('.cols > div, .cols3 > div, .back, .tray, .sec').forEach(c=>{maxB=Math.max(maxB,c.getBoundingClientRect().bottom-r.top)}); return {page:i+1, contentBottom:Math.round(maxB), limit: Math.round(r.height - 0.55*96)}})""")
+        ov = await pg.evaluate("""[...document.querySelectorAll('.pg')].map((s,i)=>{const r=s.getBoundingClientRect(); const f=s.querySelector('.foot,.info'); let maxB=0; s.querySelectorAll('.cols > div, .cols3 > div, .back, .tray, .sec, .mains .d').forEach(c=>{maxB=Math.max(maxB,c.getBoundingClientRect().bottom-r.top)}); return {page:i+1, contentBottom:Math.round(maxB), limit: Math.round(r.height - 0.55*96)}})""")
         print(ov)
         await pg.pdf(path=OUT, format="Letter", print_background=True, margin={"top": "0", "bottom": "0", "left": "0", "right": "0"})
         await b.close()

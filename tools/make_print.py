@@ -35,65 +35,6 @@ body{font-family:S;color:#1B0F0A}
 KENTE = "repeating-linear-gradient(90deg,#F2A900 0 26px,#1B0F0A 26px 30px,#C8102E 30px 42px,#1B0F0A 42px 46px,#0B7A4B 46px 62px,#1B0F0A 62px 66px)"
 price = lambda p: f"${p:.2f}"
 
-# ---------- MENU (2 pages) ----------
-CATS = sorted(MENU["categories"], key=lambda c: c["sort"])
-def items(c): return sorted([i for i in MENU["items"] if i["category_id"] == c["id"] and not i.get("hidden")], key=lambda i: i["sort"])
-def short(c, name, n):
-    pre = {re.split(r"(?i) with ", i["name"], maxsplit=1)[0].lower() for i in items(c)}
-    m = re.match(r"(?i)^.+? with (.+)$", name)
-    return (m.group(1)[0].upper() + m.group(1)[1:]) if (m and n > 1 and len(pre) == 1) else name
-TITLES = {"White Rice with Tomato Stew": "Rice & tomato stew", "White Rice with Spinach Stew": "Rice & spinach stew", "White Rice and Soup": "Rice & soup", "Plantain and Beans": "Plantain & beans", "Rice Ball": "Rice ball (emutuo)"}
-def cat_html(c, descs=False):
-    its = items(c)
-    if not its: return ""
-    shared = its[0]["description"] if len({i["description"] for i in its}) == 1 and len(its) > 1 else ""
-    rows = "".join(f'<div class="it"><div><b>{e(short(c, i["name"], len(its)))}</b>' + (f'<span>{e(i["description"])}</span>' if descs and not shared and i["description"] else "") + f'</div><i></i><em>{price(i["price"])}</em></div>' for i in its)
-    return f'<section class="cat"><h2>{e(TITLES.get(c["name"], c["name"]))}</h2>' + (f'<p class="cd">{e(shared)}</p>' if shared else "") + rows + "</section>"
-REST = ("Traditional Dishes", "Fried Dishes", "Rice Dishes", "Sides", "Add-Ons", "Party Trays", "Beverages")
-p1 = [c for c in CATS if c["name"] not in REST]
-p2 = [c for c in CATS if c["name"] in REST]
-menu_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
-.page{{width:8.5in;height:11in;background:#FFF8EA;position:relative;overflow:hidden;page-break-after:always;padding:.55in .6in .5in}}
-.k{{position:absolute;left:0;right:0;height:.16in;background:{KENTE_IMG} 0 0/100% 100% no-repeat}} .k.t{{top:0}} .k.b{{bottom:0}}
-header{{display:flex;align-items:center;gap:18px;margin-bottom:6px}} header img{{width:78px}}
-h1{{font-family:F;font-weight:900;font-size:44px;line-height:.9;letter-spacing:-.02em}}
-h1 em{{font-style:italic;font-weight:500;color:#C4572A}}
-.tag{{font-size:12px;color:#7A6452;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-top:6px}}
-.info{{display:flex;justify-content:space-between;border-top:2px solid #1B0F0A;border-bottom:2px solid #1B0F0A;padding:7px 0;margin:14px 0 18px;font-size:12px;font-weight:700}}
-.cols{{columns:2;column-gap:.4in}}
-.cat{{break-inside:avoid;margin-bottom:26px}}
-.page1 .cols{{columns:3;column-gap:.3in}} .page1 .it b{{font-size:12.4px}} .page1 .it{{margin-bottom:4.6px}} .page1 .cat h2{{font-size:16px;margin-bottom:3px}} .page1 .it em{{font-size:12.5px}} .page1 .cat{{margin-bottom:12px}}
-.cd{{font-size:9.6px;color:#7A6452;font-style:italic;line-height:1.3;margin-bottom:5px}}
-.page2 .it b{{font-size:12px}} .page2 .it{{margin-bottom:5px}} .page2 .it em{{font-size:12.5px}} .page2 .cat h2{{font-size:16px}} .page2 .cat{{margin-bottom:14px}}
-.cat h2{{font-family:F;font-weight:900;font-size:20px;color:#C4572A;text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px;display:flex;gap:8px;align-items:center}}
-.cat h2::after{{content:"";flex:1;border-top:2px dashed #C4572A}}
-.it{{display:flex;align-items:baseline;gap:6px;margin-bottom:7px;break-inside:avoid}}
-.it b{{font-size:13px;display:block}} .it span{{font-size:10.5px;color:#7A6452;line-height:1.3;display:block}}
-.it i{{flex:1;border-bottom:1.5px dotted #C9B597;min-width:14px;transform:translateY(-4px)}}
-.it em{{font-style:normal;font-family:F;font-weight:900;font-size:14px}}
-.page2 .cols{{columns:3;column-gap:.3in;column-fill:balance}} .page2 .cat{{break-inside:auto}} .page2 .cat h2{{break-after:avoid}} .page2 .it span{{display:none}}
-.foot{{position:absolute;left:.6in;right:.6in;bottom:.38in;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#7A6452}}
-.foot img{{width:62px}}
-.cta{{position:absolute;left:.6in;right:.6in;bottom:.85in;background:#1B0F0A;color:#FFF8EA;border-radius:16px;padding:16px 22px;display:flex;align-items:center;gap:18px;font-size:14px}}
-.cta b{{font-size:22px!important}}
-.cta b{{font-family:F;font-size:18px;color:#F2A900;display:block}}
-.cta img{{width:70px;background:#fff;padding:4px;border-radius:6px}}
-</style></head><body>
-<div class="page page1"><div class="k t"></div>
- <header><img src="logo-mark.svg"><div><h1>Afro Continental</h1><p class="tag">Authentic Ghanaian &amp; West African kitchen</p></div></header>
- <div class="info"><span>{ADDR}</span><span>{PHONE}</span><span>Tue–Thu 11–9 · Fri 12–9 · Sat 11–9 · Sun 12–8 · Mon closed</span></div>
- <div class="cols">{''.join(cat_html(c) for c in p1)}</div>
- <div class="foot"><span>Prices in CAD, taxes extra. Prices may change; see the live menu online.</span><span>1 / 2</span></div>
-<div class="k b"></div></div>
-<div class="page page2"><div class="k t"></div>
- <header><img src="logo-mark.svg"><div><h1>Specials, <em>sides</em> &amp; drinks</h1></div></header>
- <div class="info"><span>Make it a feast</span><span>{PHONE}</span><span>Order pickup or delivery on Uber Eats</span></div>
- <div class="cols">{''.join(cat_html(c) for c in p2)}</div>
-  <div class="cta"><img src="qr.svg"><div><b>Menu, options &amp; party trays</b>Scan to see every dish with its options, and to request a party tray.</div></div>
- <div class="foot"><span>{SITE}</span><span>2 / 2</span></div>
-<div class="k b"></div></div>
-</body></html>"""
-
 # ---------- BUSINESS CARDS (10-up, fronts then backs) ----------
 front = f"""<div class="c f"><div class="row"><img src="logo-mark.svg"><div class="nm">AFRO<br>CONTINENTAL</div></div>
 <div><div class="t">Taste of home.</div><div class="l">{ADDR}<br>☎ {PHONE}<br>{SITE}</div></div><div class="kk"></div></div>"""
@@ -110,14 +51,14 @@ cards_html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{FONTS}
 .bw b{{font-family:F;font-weight:900;font-size:16px;display:block}} .bw span{{display:block;font-size:9.5px;color:#7A6452;margin-top:4px}} .bw .o{{color:#C4572A;font-weight:700}}
 </style></head><body><div class="sheet">{front*10}</div><div class="sheet">{back*10}</div></body></html>"""
 
-for name, doc in [("menu", menu_html), ("cards", cards_html)]:
+for name, doc in [("cards", cards_html)]:
     open(D + name + ".html", "w").write(doc)
 
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/opt/pw-browsers/chromium-1243/chrome-linux64/chrome")
         pg = await b.new_page()
-        for src, dst in [("menu", "afro-continental-menu.pdf"), ("cards", "afro-continental-business-cards.pdf")]:
+        for src, dst in [("cards", "afro-continental-business-cards.pdf")]:
             await pg.goto("file://" + D + src + ".html"); await pg.wait_for_timeout(400)
             await pg.pdf(path=OUT + dst, format="Letter", print_background=True, margin={"top": "0", "bottom": "0", "left": "0", "right": "0"})
             await pg.set_viewport_size({"width": 816, "height": 1056})
