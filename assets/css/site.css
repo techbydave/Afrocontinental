@@ -147,9 +147,6 @@ body.loaded .loader{opacity:0;visibility:hidden;transition:opacity .6s .1s, visi
 .menu-section{background:var(--cream);color:var(--ink);padding:120px 0}
 .menu-section .eyebrow{color:var(--clay)}
 .menu-section .muted{color:#7A6452;max-width:520px;margin-top:12px}
-.menu-credit{margin-top:40px;text-align:center;font-size:.75rem;letter-spacing:.02em;color:#9A8470}
-.menu-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.menu-credit a:hover,.menu-credit a:focus-visible{color:var(--clay)}
 .menu-top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:34px}
 .menu-tools{display:flex;gap:12px;flex-wrap:wrap}
 .search input{width:min(320px,80vw);padding:13px 20px;border-radius:999px;border:2px solid rgba(27,15,10,.15);background:#fff;font:inherit}

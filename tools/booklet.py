@@ -99,7 +99,7 @@ h2::after{{content:"";flex:1;border-top:2px dashed #C4572A}}
 .s{{margin-bottom:5px;font-size:12px}}
 .s .n{{font-weight:700}} .s small{{font-weight:400;color:#7A6452;font-size:9.5px;font-style:italic}}
 .s .pr{{font-size:12.5px}}
-.foot{{position:absolute;left:.5in;right:.5in;bottom:.32in;display:flex;justify-content:space-between;font-size:9px;color:#7A6452}}
+.foot{{position:absolute;left:.5in;right:.5in;bottom:.32in;display:flex;justify-content:space-between;font-size:9px;color:#7A6452}} .foot .credit{{font-size:8px;color:#9A8470;letter-spacing:.02em}}
 /* cover */
 .cover{{background:#1B0F0A;color:#FFF8EA;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.9in .8in}}
 .cover>*{{position:relative}} .cover>.k{{position:absolute;width:100%}}
@@ -178,7 +178,7 @@ HTML = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style>
     <div><div class="tray"><h2>Party trays</h2>{trays}<p>Order 48 hours ahead: 416-519-6740 or afrocontinental.online.</p></div>
       <div class="back"><img src="qr.svg"><div><div class="ph">416-519-6740</div><p><b>849 Albion Rd, Etobicoke</b><br>{HOURS_SHORT}<br>Pickup or delivery on Uber Eats</p></div></div></div>
   </div>
-  <div class="foot"><span>Prices in CAD, taxes extra. Menu prices subject to change without notice.</span><span>4</span></div>
+  <div class="foot"><span>Prices in CAD, taxes extra. Menu prices subject to change without notice.</span><span class="credit">Made by Brass Awning · brassawning.com</span><span>4</span></div>
 <div class="k b"></div></section>
 </body></html>"""
 
